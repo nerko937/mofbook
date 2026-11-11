@@ -6,11 +6,11 @@ type ConfirmationModalProps = {
   onDismiss: () => void;
 };
 
-const ConfirmationModal = ({
+export default function ConfirmationModal({
   visible,
   onConfirmation,
   onDismiss,
-}: ConfirmationModalProps) => {
+}: ConfirmationModalProps) {
   return (
     <Modal transparent={true} visible={visible} onRequestClose={onDismiss}>
       <View style={styles.overlay}>
@@ -31,7 +31,7 @@ const ConfirmationModal = ({
       </View>
     </Modal>
   );
-};
+}
 
 const styles = StyleSheet.create({
   overlay: {
@@ -53,5 +53,3 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 });
-
-export default ConfirmationModal;

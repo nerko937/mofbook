@@ -1,11 +1,13 @@
 import { StyleSheet, View, TextInput, Button } from "react-native";
-import { useState } from "react";
+import React, { useState } from "react";
 
 type CommonSubmitterProps = {
   externalHandler: (text: string) => Promise<void>;
 };
 
-const TextSubmitter = ({ externalHandler }: CommonSubmitterProps) => {
+const TextSubmitter = React.memo(function TextSubmitter({
+  externalHandler,
+}: CommonSubmitterProps) {
   const [text, setText] = useState("");
 
   const internalHandler = async () => {
@@ -32,7 +34,7 @@ const TextSubmitter = ({ externalHandler }: CommonSubmitterProps) => {
       />
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   inputContainer: {

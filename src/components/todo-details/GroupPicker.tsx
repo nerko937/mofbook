@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useState, useEffect } from "react";
+import React, { Dispatch, SetStateAction, useState, useEffect } from "react";
 import { StyleSheet, View, Button, Modal } from "react-native";
 import { TodoGroup } from "@/db/schema";
 import { groupColors } from "@/group-colors";
@@ -10,19 +10,19 @@ type GroupPickerProps = {
   setSelectedGroup: Dispatch<SetStateAction<TodoGroup | undefined>>;
 };
 
-const GroupPicker = ({
+const GroupPicker = React.memo(function GroupPicker({
   todoId,
   selectedGroup,
   setSelectedGroup,
-}: GroupPickerProps) => {
+}: GroupPickerProps) {
   const [groupSelectModalOpen, setGroupSelectModalOpen] = useState(false);
 
   const { fetchedGroups, addTodoGroup } = useTodoGroups(todoId);
 
   useEffect(() => {
     if (!fetchedGroups?.length) return;
-    setSelectedGroup(fetchedGroups[0]);
-  }, [fetchedGroups, setSelectedGroup]);
+    if (selectedGroup === undefined) setSelectedGroup(fetchedGroups.at(-1));
+  }, [fetchedGroups, selectedGroup, setSelectedGroup]);
 
   const handleAddGroup = async () => {
     if (!fetchedGroups) return;
@@ -75,7 +75,7 @@ const GroupPicker = ({
       </Modal>
     </>
   );
-};
+});
 
 const styles = StyleSheet.create({
   overlay: {
