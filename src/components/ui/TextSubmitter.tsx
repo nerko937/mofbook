@@ -1,11 +1,11 @@
 import { StyleSheet, View, TextInput, Button } from "react-native";
-import React, { useState } from "react";
+import { useState } from "react";
 
 type CommonSubmitterProps = {
   externalHandler: (text: string) => Promise<void>;
 };
 
-const TextSubmitter = React.memo(function TextSubmitter({
+export default function TextSubmitter({
   externalHandler,
 }: CommonSubmitterProps) {
   const [text, setText] = useState("");
@@ -34,7 +34,7 @@ const TextSubmitter = React.memo(function TextSubmitter({
       />
     </View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   inputContainer: {
@@ -53,5 +53,3 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
 });
-
-export default TextSubmitter;

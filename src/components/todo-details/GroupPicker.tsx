@@ -1,37 +1,36 @@
-import React, { Dispatch, SetStateAction, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { StyleSheet, View, Button, Modal } from "react-native";
 import type { TodoGroup } from "@/db/schema";
-import { groupColors } from "@/group-colors";
+import { getGroupColor, MAX_GROUPS } from "@/group-colors";
 import { useTodoGroups } from "@/hooks/todos";
 
 type GroupPickerProps = {
   todoId: number;
   selectedGroup: TodoGroup | undefined;
-  setSelectedGroup: Dispatch<SetStateAction<TodoGroup | undefined>>;
+  onSelectGroup: (group: TodoGroup) => void;
 };
 
-const GroupPicker = React.memo(function GroupPicker({
+export default function GroupPicker({
   todoId,
   selectedGroup,
-  setSelectedGroup,
+  onSelectGroup,
 }: GroupPickerProps) {
   const [groupSelectModalOpen, setGroupSelectModalOpen] = useState(false);
 
   const { fetchedGroups, addTodoGroup } = useTodoGroups(todoId);
 
   useEffect(() => {
-    if (!fetchedGroups?.length) return;
-    if (selectedGroup === undefined) setSelectedGroup(fetchedGroups.at(-1));
-  }, [fetchedGroups, selectedGroup, setSelectedGroup]);
+    const lastGroup = fetchedGroups.at(-1);
+    if (selectedGroup === undefined && lastGroup) onSelectGroup(lastGroup);
+  }, [fetchedGroups, selectedGroup, onSelectGroup]);
 
   const handleAddGroup = async () => {
-    if (!fetchedGroups) return;
-    if (fetchedGroups.length >= 10) return;
+    if (fetchedGroups.length >= MAX_GROUPS) return;
     const newGroup = await addTodoGroup({
-      todoId: todoId,
+      todoId,
       position: fetchedGroups.length + 1,
     });
-    setSelectedGroup(newGroup);
+    onSelectGroup(newGroup);
   };
 
   return (
@@ -39,7 +38,7 @@ const GroupPicker = React.memo(function GroupPicker({
       <Button
         testID="group-picker-btn-change"
         title="Group"
-        color={groupColors[(selectedGroup?.position ?? 1) - 1]}
+        color={getGroupColor(selectedGroup?.position ?? 1)}
         onPress={() => setGroupSelectModalOpen(true)}
       />
       <Modal
@@ -54,14 +53,14 @@ const GroupPicker = React.memo(function GroupPicker({
               title="Add group"
               onPress={handleAddGroup}
             />
-            {(fetchedGroups ?? []).map((group) => (
+            {fetchedGroups.map((group) => (
               <Button
                 testID="group-picker-btn-select"
                 title={`Switch to Group ${group.position}`}
                 key={group.id}
-                color={groupColors[group.position - 1]}
+                color={getGroupColor(group.position)}
                 onPress={() => {
-                  setSelectedGroup(group);
+                  onSelectGroup(group);
                   setGroupSelectModalOpen(false);
                 }}
               />
@@ -75,7 +74,7 @@ const GroupPicker = React.memo(function GroupPicker({
       </Modal>
     </>
   );
-});
+}
 
 const styles = StyleSheet.create({
   overlay: {
@@ -92,5 +91,3 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 });
-
-export default GroupPicker;

@@ -9,4 +9,13 @@ export const groupColors = [
   "#334155",
   "#F1F5F9",
   "#FFFFFF",
-];
+] as const;
+
+export type GroupColor = (typeof groupColors)[number];
+
+export const MAX_GROUPS = groupColors.length;
+
+/** Colour for a 1-based group position. Falls back to the first colour. */
+export function getGroupColor(position: number): GroupColor {
+  return groupColors[position - 1] ?? groupColors[0];
+}

@@ -11,7 +11,7 @@ export default function Index() {
       <Text style={styles.header}>Todos</Text>
       <FlatList
         style={styles.list}
-        data={fetchedTodos ?? []}
+        data={fetchedTodos}
         keyExtractor={(todo) => todo.id.toString()}
         renderItem={({ item: todo }) => <TodoRow todo={todo} />}
       />

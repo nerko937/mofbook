@@ -1,28 +1,39 @@
 import { eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { todos, todoGroups, todoItems, type TodoGroup } from "@/db/schema";
+import {
+  todos,
+  todoGroups,
+  todoItems,
+  type NewTodoGroup,
+  type NewTodoItem,
+  type Todo,
+  type TodoGroup,
+} from "@/db/schema";
 
 export function getTodosQuery() {
   return db.select().from(todos).orderBy(todos.createdAt);
 }
 
-export async function getTodoQuery(todoId: number) {
-  const [user] = await db
+export async function getTodo(todoId: number): Promise<Todo | undefined> {
+  const [todo] = await db
     .select()
     .from(todos)
     .where(eq(todos.id, todoId))
     .limit(1);
-  return user;
+  return todo;
 }
 
-export async function addTodo(name: string) {
+export async function addTodo(name: string): Promise<void> {
   await db.transaction(async (tx) => {
-    const [{ id }] = await tx
+    const [inserted] = await tx
       .insert(todos)
-      .values({ name: name })
+      .values({ name })
       .returning({ id: todos.id });
+    if (!inserted) {
+      throw new Error("insert todo returned no row");
+    }
 
-    await tx.insert(todoGroups).values({ todoId: id, position: 1 });
+    await tx.insert(todoGroups).values({ todoId: inserted.id, position: 1 });
   });
 }
 
@@ -34,14 +45,13 @@ export function getTodoGroupsQuery(todoId: number) {
     .orderBy(todoGroups.position);
 }
 
-export async function deleteTodo(todoId: number) {
+export async function deleteTodo(todoId: number): Promise<void> {
   await db.delete(todos).where(eq(todos.id, todoId));
 }
 
-export async function addTodoGroup(input: {
-  todoId: number;
-  position: number;
-}): Promise<TodoGroup> {
+export async function addTodoGroup(
+  input: Pick<NewTodoGroup, "todoId" | "position">,
+): Promise<TodoGroup> {
   const [group] = await db
     .insert(todoGroups)
     .values({ todoId: input.todoId, position: input.position })
@@ -64,7 +74,9 @@ export function getTodoItemsQuery(todoId: number) {
     .orderBy(todoGroups.position, todoItems.position);
 }
 
-export async function addTodoItem(input: { groupId: number; content: string }) {
+export async function addTodoItem(
+  input: Pick<NewTodoItem, "groupId" | "content">,
+): Promise<void> {
   await db.insert(todoItems).values({
     groupId: input.groupId,
     content: input.content,
@@ -72,6 +84,6 @@ export async function addTodoItem(input: { groupId: number; content: string }) {
   });
 }
 
-export async function deleteTodoItems(itemIds: number[]) {
+export async function deleteTodoItems(itemIds: number[]): Promise<void> {
   await db.delete(todoItems).where(inArray(todoItems.id, itemIds));
 }

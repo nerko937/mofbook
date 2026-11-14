@@ -65,7 +65,7 @@ describe('<TodoDetails />', () => {
     });
 
     await user.press(screen.getByTestId('group-picker-btn-change'));
-    await user.press(screen.getAllByTestId('group-picker-btn-select')[0]);
+    await user.press(screen.getAllByTestId('group-picker-btn-select')[0]!);
 
     await user.type(screen.getByTestId('text-submitter-input'), 'todo 2');
     await user.press(screen.getByTestId('text-submitter-btn-submit'));
@@ -152,8 +152,8 @@ describe('<TodoDetails />', () => {
     expect(screen.queryByTestId('delete-items-btn-del-checked')).toBe(null);
 
     const checkboxes = screen.getAllByTestId('todo-item-chbox');
-    await user.press(checkboxes[0]);
-    await user.press(checkboxes[1]);
+    await user.press(checkboxes[0]!);
+    await user.press(checkboxes[1]!);
     await user.press(screen.getByTestId('delete-items-btn-del-checked'));
     expect(deleteTodoItems).toHaveBeenCalledWith([1, 2]);
   });

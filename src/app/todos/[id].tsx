@@ -1,14 +1,7 @@
-import { FlatList, StyleSheet } from "react-native";
+import { FlatList, StyleSheet, Text } from "react-native";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
-import {
-  useState,
-  useEffect,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useMemo,
-} from "react";
-import type { TodoGroup } from "../../db/schema";
+import { useState, useEffect, useLayoutEffect } from "react";
+import type { TodoGroup } from "@/db/schema";
 import { useTodoItems, useTodo } from "@/hooks/todos";
 import TextSubmitter from "@/components/ui/TextSubmitter";
 import TodoGroupCard, {
@@ -17,30 +10,37 @@ import TodoGroupCard, {
 import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import GroupPicker from "@/components/todo-details/GroupPicker";
 import HeaderRight from "@/components/todo-details/HeaderRight";
+import { parseId } from "@/utils/parse-id";
 
-export default function TodoDetails() {
+export default function TodoDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const safeId = Number(id);
+  const todoId = parseId(id);
 
+  if (todoId === null) {
+    return <Text style={styles.invalid}>Invalid todo id.</Text>;
+  }
+
+  return <TodoDetails todoId={todoId} />;
+}
+
+function TodoDetails({ todoId }: { todoId: number }) {
   const navigation = useNavigation();
   const { getTodo, deleteTodo } = useTodo();
-  const { fetchedItems, addTodoItem, deleteTodoItems } = useTodoItems(safeId);
+  const { fetchedItems, addTodoItem, deleteTodoItems } = useTodoItems(todoId);
 
   const [selectedGroup, setSelectedGroup] = useState<TodoGroup | undefined>();
   const [checkedIds, setCheckedIds] = useState<Set<number>>(() => new Set());
-  const checkedIdsRef = useRef(checkedIds);
-  checkedIdsRef.current = checkedIds; // eslint-disable-line react-hooks/refs -- intentional
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   useEffect(() => {
     void (async () => {
-      const todo = await getTodo(safeId);
+      const todo = await getTodo(todoId);
       if (!todo) throw new Error("Todo not exist.");
       navigation.setOptions({
         headerTitle: todo.name,
       });
     })();
-  }, [safeId, getTodo, navigation]);
+  }, [todoId, getTodo, navigation]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -57,7 +57,7 @@ export default function TodoDetails() {
     });
   }, [checkedIds, deleteTodoItems, navigation]);
 
-  const toggleItem = useCallback((id: number) => {
+  const toggleItem = (id: number) => {
     setCheckedIds((prev) => {
       const result = new Set(prev);
       if (prev.has(id)) {
@@ -67,44 +67,27 @@ export default function TodoDetails() {
       }
       return result;
     });
-  }, []);
+  };
 
-  const groupedItems = useMemo(() => {
-    const groups = new Map<number, TodoItemsGroup>();
-    for (const { item, group } of fetchedItems ?? []) {
-      let entry = groups.get(group.id);
-      if (!entry) {
-        entry = { group, items: [] };
-        groups.set(group.id, entry);
-      }
-      entry.items.push(item);
+  const groups = new Map<number, TodoItemsGroup>();
+  for (const { item, group } of fetchedItems) {
+    let entry = groups.get(group.id);
+    if (!entry) {
+      entry = { group, items: [] };
+      groups.set(group.id, entry);
     }
-    return [...groups.values()];
-  }, [fetchedItems]);
+    entry.items.push(item);
+  }
+  const groupedItems = [...groups.values()];
 
-  const renderItem = useCallback(
-    ({ item: { group, items } }: { item: TodoItemsGroup }) => (
-      <TodoGroupCard
-        group={group}
-        items={items}
-        checkedIds={checkedIdsRef.current}
-        onToggle={toggleItem}
-      />
-    ),
-    [toggleItem],
-  );
+  const handleAddItem = async (text: string) => {
+    if (!selectedGroup) return;
 
-  const handleAddItem = useCallback(
-    async (text: string) => {
-      if (!selectedGroup) return;
-
-      await addTodoItem({
-        content: text,
-        groupId: selectedGroup.id,
-      });
-    },
-    [selectedGroup, addTodoItem],
-  );
+    await addTodoItem({
+      content: text,
+      groupId: selectedGroup.id,
+    });
+  };
 
   return (
     <>
@@ -112,21 +95,28 @@ export default function TodoDetails() {
         style={styles.list}
         data={groupedItems}
         keyExtractor={(entry) => entry.group.id.toString()}
-        renderItem={renderItem}
+        renderItem={({ item: { group, items } }: { item: TodoItemsGroup }) => (
+          <TodoGroupCard
+            group={group}
+            items={items}
+            checkedIds={checkedIds}
+            onToggle={toggleItem}
+          />
+        )}
         extraData={checkedIds}
       />
 
       <GroupPicker
-        todoId={safeId}
+        todoId={todoId}
         selectedGroup={selectedGroup}
-        setSelectedGroup={setSelectedGroup}
+        onSelectGroup={setSelectedGroup}
       />
       <TextSubmitter externalHandler={handleAddItem} />
 
       <ConfirmationModal
         visible={deleteModalOpen}
         onConfirmation={async () => {
-          await deleteTodo(safeId);
+          await deleteTodo(todoId);
           setDeleteModalOpen(false);
           router.replace("/");
         }}
@@ -139,5 +129,9 @@ export default function TodoDetails() {
 const styles = StyleSheet.create({
   list: {
     flex: 1,
+  },
+  invalid: {
+    padding: 20,
+    fontSize: 16,
   },
 });

@@ -1,8 +1,7 @@
-import React from "react";
 import { StyleSheet, View, Text } from "react-native";
 import { Checkbox } from "expo-checkbox";
 import type { TodoGroup, TodoItem } from "@/db/schema";
-import { groupColors } from "@/group-colors";
+import { getGroupColor } from "@/group-colors";
 
 export type TodoItemsGroup = { group: TodoGroup; items: TodoItem[] };
 
@@ -14,7 +13,7 @@ type TodoItemRowProps = {
   onToggle: (id: number) => void;
 };
 
-const TodoItemRow = React.memo(function TodoItemRow({
+function TodoItemRow({
   item,
   group,
   isChecked,
@@ -32,7 +31,7 @@ const TodoItemRow = React.memo(function TodoItemRow({
       <Text
         testID="todo-item-color"
         style={{
-          color: groupColors[group.position - 1],
+          color: getGroupColor(group.position),
           fontSize: 20,
         }}
       >
@@ -43,7 +42,7 @@ const TodoItemRow = React.memo(function TodoItemRow({
       </Text>
     </View>
   );
-});
+}
 
 type TodoGroupCardProps = {
   group: TodoGroup;

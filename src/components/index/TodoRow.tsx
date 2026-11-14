@@ -1,9 +1,8 @@
-import React from "react";
 import { StyleSheet, TouchableOpacity, Text } from "react-native";
 import { Link } from "expo-router";
 import type { Todo } from "@/db/schema";
 
-const TodoRow = React.memo(function TodoRow({ todo }: { todo: Todo }) {
+export default function TodoRow({ todo }: { todo: Todo }) {
   return (
     <Link
       testID="todo-row"
@@ -18,7 +17,7 @@ const TodoRow = React.memo(function TodoRow({ todo }: { todo: Todo }) {
       </TouchableOpacity>
     </Link>
   );
-});
+}
 
 const styles = StyleSheet.create({
   text: {
@@ -30,5 +29,3 @@ const styles = StyleSheet.create({
     borderBottomColor: "#e0e0e0",
   },
 });
-
-export default TodoRow;
