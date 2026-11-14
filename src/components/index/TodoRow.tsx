@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, TouchableOpacity, Text } from "react-native";
 import { Link } from "expo-router";
-import { Todo } from "@/db/schema";
+import type { Todo } from "@/db/schema";
 
 const TodoRow = React.memo(function TodoRow({ todo }: { todo: Todo }) {
   return (

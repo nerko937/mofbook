@@ -6,11 +6,14 @@ import {
   useCallback,
   useLayoutEffect,
   useRef,
+  useMemo,
 } from "react";
-import type { TodoGroup, TodoItem } from "../../db/schema";
+import type { TodoGroup } from "../../db/schema";
 import { useTodoItems, useTodo } from "@/hooks/todos";
 import TextSubmitter from "@/components/ui/TextSubmitter";
-import TodoItemRow from "@/components/todo-details/TodoItemRow";
+import TodoGroupCard, {
+  type TodoItemsGroup,
+} from "@/components/todo-details/TodoGroupCard";
 import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import GroupPicker from "@/components/todo-details/GroupPicker";
 import HeaderRight from "@/components/todo-details/HeaderRight";
@@ -66,11 +69,25 @@ export default function TodoDetails() {
     });
   }, []);
 
+  const groupedItems = useMemo(() => {
+    const groups = new Map<number, TodoItemsGroup>();
+    for (const { item, group } of fetchedItems ?? []) {
+      let entry = groups.get(group.id);
+      if (!entry) {
+        entry = { group, items: [] };
+        groups.set(group.id, entry);
+      }
+      entry.items.push(item);
+    }
+    return [...groups.values()];
+  }, [fetchedItems]);
+
   const renderItem = useCallback(
-    ({ item: row }: { item: { item: TodoItem; group: TodoGroup } }) => (
-      <TodoItemRow
-        row={row}
-        isChecked={checkedIdsRef.current.has(row.item.id)}
+    ({ item: { group, items } }: { item: TodoItemsGroup }) => (
+      <TodoGroupCard
+        group={group}
+        items={items}
+        checkedIds={checkedIdsRef.current}
         onToggle={toggleItem}
       />
     ),
@@ -93,8 +110,8 @@ export default function TodoDetails() {
     <>
       <FlatList
         style={styles.list}
-        data={fetchedItems ?? []}
-        keyExtractor={(row) => row.item.id.toString()}
+        data={groupedItems}
+        keyExtractor={(entry) => entry.group.id.toString()}
         renderItem={renderItem}
         extraData={checkedIds}
       />

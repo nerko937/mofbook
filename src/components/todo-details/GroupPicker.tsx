@@ -1,6 +1,6 @@
 import React, { Dispatch, SetStateAction, useState, useEffect } from "react";
 import { StyleSheet, View, Button, Modal } from "react-native";
-import { TodoGroup } from "@/db/schema";
+import type { TodoGroup } from "@/db/schema";
 import { groupColors } from "@/group-colors";
 import { useTodoGroups } from "@/hooks/todos";
 
