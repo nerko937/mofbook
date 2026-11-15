@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import * as SplashScreen from "expo-splash-screen";
+import * as SystemUI from "expo-system-ui";
+import colors from "tailwindcss/colors";
 import { View } from "react-native";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "../db/drizzle/migrations";
@@ -10,6 +12,10 @@ import "@/global.css";
 
 // Prevent the splash screen from auto-hiding while we migrate the database
 SplashScreen.preventAutoHideAsync();
+
+// Root native view sits behind the navigator; without this it's white and
+// flashes through during screen transitions.
+SystemUI.setBackgroundColorAsync(colors.slate[900]);
 
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
