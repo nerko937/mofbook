@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "../db/drizzle/migrations";
 import { db } from "@/db/client";
+import AppText from "@/components/ui/AppText";
 import ScreenLayout from "@/components/layout/ScreenLayout";
 import "@/global.css";
 
@@ -24,7 +25,7 @@ export default function RootLayout() {
   if (error) {
     return (
       <View>
-        <Text>Database Error: {error.message}</Text>
+        <AppText>Database Error: {error.message}</AppText>
       </View>
     );
   }

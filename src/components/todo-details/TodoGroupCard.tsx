@@ -1,7 +1,8 @@
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Checkbox } from "expo-checkbox";
 import type { TodoGroup, TodoItem } from "@/db/schema";
 import { getGroupColor } from "@/group-colors";
+import AppText from "@/components/ui/AppText";
 
 export type TodoItemsGroup = { group: TodoGroup; items: TodoItem[] };
 
@@ -28,7 +29,7 @@ function TodoItemRow({
         value={isChecked}
         onValueChange={() => onToggle(item.id)}
       />
-      <Text
+      <AppText
         testID="todo-item-color"
         style={{
           color: getGroupColor(group.position),
@@ -36,10 +37,10 @@ function TodoItemRow({
         }}
       >
         ■{" "}
-      </Text>
-      <Text testID="todo-item-content" style={styles.text}>
+      </AppText>
+      <AppText testID="todo-item-content" style={styles.text}>
         {item.content}
-      </Text>
+      </AppText>
     </View>
   );
 }

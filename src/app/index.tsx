@@ -1,5 +1,6 @@
-import { FlatList, StyleSheet, Text } from "react-native";
+import { FlatList, StyleSheet } from "react-native";
 import { useTodos } from "@/hooks/todos";
+import AppText from "@/components/ui/AppText";
 import TextSubmitter from "@/components/ui/TextSubmitter";
 import TodoRow from "@/components/index/TodoRow";
 
@@ -8,7 +9,7 @@ export default function Index() {
 
   return (
     <>
-      <Text style={styles.header}>Todos</Text>
+      <AppText className="font-bold text-4xl mb-4">Todos</AppText>
       <FlatList
         style={styles.list}
         data={fetchedTodos}
@@ -21,11 +22,6 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginBottom: 20,
-  },
   list: {
     flex: 1,
   },

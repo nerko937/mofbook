@@ -1,8 +1,9 @@
-import { FlatList, StyleSheet, Text } from "react-native";
+import { FlatList, StyleSheet } from "react-native";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useState, useEffect, useLayoutEffect } from "react";
 import type { TodoGroup } from "@/db/schema";
 import { useTodoItems, useTodo } from "@/hooks/todos";
+import AppText from "@/components/ui/AppText";
 import TextSubmitter from "@/components/ui/TextSubmitter";
 import TodoGroupCard, {
   type TodoItemsGroup,
@@ -17,7 +18,7 @@ export default function TodoDetailsScreen() {
   const todoId = parseId(id);
 
   if (todoId === null) {
-    return <Text style={styles.invalid}>Invalid todo id.</Text>;
+    return <AppText style={styles.invalid}>Invalid todo id.</AppText>;
   }
 
   return <TodoDetails todoId={todoId} />;

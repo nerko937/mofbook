@@ -1,5 +1,6 @@
-import { StyleSheet, View, TextInput, Button } from "react-native";
+import { View, TextInput, Pressable } from "react-native";
 import { useState } from "react";
+import { ChevronUpIcon } from "lucide-nativewind";
 
 type CommonSubmitterProps = {
   externalHandler: (text: string) => Promise<void>;
@@ -18,38 +19,22 @@ export default function TextSubmitter({
   };
 
   return (
-    <View style={styles.inputContainer}>
+    <View className="flex flex-row items-stretch justify-between">
       <TextInput
         testID="text-submitter-input"
-        style={styles.input}
+        className="flex-1 rounded border border-slate-700 bg-slate-800 text-slate-100 placeholder:text-slate-400 pl-3"
         value={text}
         onChangeText={setText}
         onSubmitEditing={internalHandler}
-        placeholder="New Todo"
+        placeholder="Add a todo..."
       />
-      <Button
+      <Pressable
         testID="text-submitter-btn-submit"
-        title="Add"
+        className="rounded border border-slate-700 bg-slate-800 p-2 ml-2"
         onPress={internalHandler}
-      />
+      >
+        <ChevronUpIcon className="text-slate-100" />
+      </Pressable>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    fontSize: 16,
-    marginRight: 10,
-  },
-});

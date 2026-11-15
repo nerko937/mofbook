@@ -13,6 +13,7 @@ export default function ScreenLayout({ children }: ScreenLayoutProps) {
   return (
     <KeyboardAvoidingView
       style={styles.flex}
+      className="bg-slate-900 p-5"
       behavior="padding"
       keyboardVerticalOffset={keyboardVerticalOffset}
     >
@@ -27,7 +28,5 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
   },
 });

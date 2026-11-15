@@ -1,4 +1,5 @@
-import { Button, StyleSheet, View, Text, Modal } from "react-native";
+import { Button, StyleSheet, View, Modal } from "react-native";
+import AppText from "@/components/ui/AppText";
 
 type ConfirmationModalProps = {
   visible: boolean;
@@ -15,7 +16,7 @@ export default function ConfirmationModal({
     <Modal transparent={true} visible={visible} onRequestClose={onDismiss}>
       <View style={styles.overlay}>
         <View style={styles.content}>
-          <Text style={styles.text}>Are you sure?</Text>
+          <AppText style={styles.text}>Are you sure?</AppText>
           <Button
             testID="confirmation-modal-btn-confirm"
             title="Yes"
