@@ -1,4 +1,5 @@
-import { Button } from "react-native";
+import { Pressable, Text } from "react-native";
+import { TrashIcon, ListXIcon } from "lucide-nativewind";
 
 type HeaderRightProps = {
   selectedCount: number;
@@ -12,19 +13,18 @@ const HeaderRight = ({
   onDeleteTodo,
 }: HeaderRightProps) => {
   return selectedCount > 0 ? (
-    <Button
+    <Pressable
       testID="delete-items-btn-del-checked"
-      title={`Delete (${selectedCount})`}
-      color="red"
+      className="flex-row items-center gap-1 py-1.5 pl-1 pr-2 bg-blue-400 rounded"
       onPress={onDeleteSelected}
-    />
+    >
+      <ListXIcon className="text-gray-700 v-5 h-5" />
+      <Text className="text-gray-700">Clear {selectedCount}</Text>
+    </Pressable>
   ) : (
-    <Button
-      testID="delete-todo-btn-modal-opn"
-      title="Delete whole todo"
-      color="red"
-      onPress={onDeleteTodo}
-    />
+    <Pressable testID="delete-todo-btn-modal-opn" onPress={onDeleteTodo}>
+      <TrashIcon className="text-slate-400 v-6.5 h-6.5" />
+    </Pressable>
   );
 };
 
