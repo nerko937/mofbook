@@ -1,12 +1,11 @@
 import { useEffect } from "react";
-import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { View } from "react-native";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "../db/drizzle/migrations";
 import { db } from "@/db/client";
 import AppText from "@/components/ui/AppText";
-import ScreenLayout from "@/components/layout/ScreenLayout";
+import AppStack from "@/components/layout/AppStack";
 import "@/global.css";
 
 // Prevent the splash screen from auto-hiding while we migrate the database
@@ -36,11 +35,9 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack
-      screenLayout={({ children }) => <ScreenLayout>{children}</ScreenLayout>}
-    >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="todos/[id]" />
-    </Stack>
+    <AppStack>
+      <AppStack.Screen name="index" options={{ headerShown: false }} />
+      <AppStack.Screen name="todos/[id]" />
+    </AppStack>
   );
 }
