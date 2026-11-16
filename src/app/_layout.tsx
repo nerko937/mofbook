@@ -42,7 +42,7 @@ export default function RootLayout() {
 
   return (
     <AppStack>
-      <AppStack.Screen name="index" options={{ headerShown: false }} />
+      <AppStack.Screen name="index" options={{ title: "Todos" }} />
       <AppStack.Screen name="todos/[id]" />
     </AppStack>
   );

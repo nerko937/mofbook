@@ -1,31 +1,26 @@
-import { use, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
+import { KeyboardAvoidingView, Pressable, View } from "react-native";
 import {
-  KeyboardAvoidingView,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { HeaderHeightContext } from "@react-navigation/elements";
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Stack, useRouter } from "expo-router";
 import { ChevronLeftIcon } from "lucide-nativewind";
 import colors from "tailwindcss/colors";
 
 type StackProps = ComponentProps<typeof Stack>;
 
-// Must be a real component (not inline in `screenLayout`) so the hook runs
-// inside the screen's HeaderHeightContext.
 function ScreenContainer({ children }: { children: ReactNode }) {
-  const keyboardVerticalOffset = use(HeaderHeightContext) ?? 0;
-
+  const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
-      style={styles.flex}
-      className="bg-slate-900 p-5"
+      className="flex-1 bg-slate-900"
       behavior="padding"
-      keyboardVerticalOffset={keyboardVerticalOffset}
+      keyboardVerticalOffset={-insets.bottom + 8}
     >
-      <SafeAreaView style={styles.flex}>{children}</SafeAreaView>
+      <SafeAreaView className="flex-1" edges={["bottom", "left", "right"]}>
+        {children}
+      </SafeAreaView>
     </KeyboardAvoidingView>
   );
 }
@@ -67,9 +62,3 @@ export default function AppStack({
 }
 
 AppStack.Screen = Stack.Screen;
-
-const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
-});

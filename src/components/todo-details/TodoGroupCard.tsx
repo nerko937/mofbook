@@ -1,46 +1,33 @@
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { Checkbox } from "expo-checkbox";
 import type { TodoGroup, TodoItem } from "@/db/schema";
-import { getGroupColor } from "@/group-colors";
+import { getGroupBorderLeftClass } from "@/group-colors";
 import AppText from "@/components/ui/AppText";
+import colors from "tailwindcss/colors";
 
 export type TodoItemsGroup = { group: TodoGroup; items: TodoItem[] };
 
 type TodoItemRowProps = {
   item: TodoItem;
-  group: TodoGroup;
   isChecked: boolean;
   isLast: boolean;
   onToggle: (id: number) => void;
 };
 
-function TodoItemRow({
-  item,
-  group,
-  isChecked,
-  isLast,
-  onToggle,
-}: TodoItemRowProps) {
+function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
   return (
-    <View style={[styles.row, !isLast && styles.separator]}>
-      <Checkbox
-        testID="todo-item-chbox"
-        style={styles.checkbox}
-        value={isChecked}
-        onValueChange={() => onToggle(item.id)}
-      />
-      <AppText
-        testID="todo-item-color"
-        style={{
-          color: getGroupColor(group.position),
-          fontSize: 20,
-        }}
-      >
-        ■{" "}
-      </AppText>
-      <AppText testID="todo-item-content" style={styles.text}>
+    <View
+      className={`flex-row items-center justify-between p-2 ${!isLast && "border-b border-slate-700"}`}
+    >
+      <AppText testID="todo-item-content" className="text-lg">
         {item.content}
       </AppText>
+      <Checkbox
+        testID="todo-item-chbox"
+        value={isChecked}
+        onValueChange={() => onToggle(item.id)}
+        color={isChecked ? colors.blue[400] : colors.slate[700]}
+      />
     </View>
   );
 }
@@ -59,12 +46,14 @@ export default function TodoGroupCard({
   onToggle,
 }: TodoGroupCardProps) {
   return (
-    <View style={styles.card}>
+    <View
+      testID="todo-group-card"
+      className={`rounded border border-slate-700 border-l-4 bg-slate-800 mb-2 ${getGroupBorderLeftClass(group.position)}`}
+    >
       {items.map((item, index) => (
         <TodoItemRow
           key={item.id}
           item={item}
-          group={group}
           isChecked={checkedIds.has(item.id)}
           isLast={index === items.length - 1}
           onToggle={onToggle}
@@ -73,31 +62,3 @@ export default function TodoGroupCard({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    marginHorizontal: 12,
-    marginTop: 12,
-    paddingHorizontal: 12,
-    overflow: "hidden",
-  },
-  checkbox: {
-    marginRight: 10,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 15,
-  },
-  separator: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#e0e0e0",
-  },
-  text: {
-    fontSize: 16,
-  },
-});

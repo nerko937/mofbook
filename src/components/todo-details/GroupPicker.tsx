@@ -1,21 +1,24 @@
-import { useState, useEffect } from "react";
-import { StyleSheet, View, Button, Modal } from "react-native";
+import { useState, useEffect, type ReactNode } from "react";
+import { View, Pressable } from "react-native";
+import { PlusIcon } from "lucide-nativewind";
 import type { TodoGroup } from "@/db/schema";
-import { getGroupColor, MAX_GROUPS } from "@/group-colors";
+import { getGroupBgClass, MAX_GROUPS } from "@/group-colors";
 import { useTodoGroups } from "@/hooks/todos";
 
 type GroupPickerProps = {
   todoId: number;
   selectedGroup: TodoGroup | undefined;
   onSelectGroup: (group: TodoGroup) => void;
+  children: ReactNode;
 };
 
 export default function GroupPicker({
   todoId,
   selectedGroup,
   onSelectGroup,
+  children,
 }: GroupPickerProps) {
-  const [groupSelectModalOpen, setGroupSelectModalOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const { fetchedGroups, addTodoGroup } = useTodoGroups(todoId);
 
@@ -34,60 +37,47 @@ export default function GroupPicker({
   };
 
   return (
-    <>
-      <Button
-        testID="group-picker-btn-change"
-        title="Group"
-        color={getGroupColor(selectedGroup?.position ?? 1)}
-        onPress={() => setGroupSelectModalOpen(true)}
-      />
-      <Modal
-        transparent={true}
-        visible={groupSelectModalOpen}
-        onRequestClose={() => setGroupSelectModalOpen(false)}
-      >
-        <View style={styles.overlay}>
-          <View style={styles.content}>
-            <Button
-              testID="group-picker-btn-add"
-              title="Add group"
-              onPress={handleAddGroup}
-            />
-            {fetchedGroups.map((group) => (
-              <Button
-                testID="group-picker-btn-select"
-                title={`Switch to Group ${group.position}`}
-                key={group.id}
-                color={getGroupColor(group.position)}
-                onPress={() => {
-                  onSelectGroup(group);
-                  setGroupSelectModalOpen(false);
-                }}
+    <View className="border-t border-slate-700 px-5 pt-2">
+      {paletteOpen && (
+        <View className="self-center flex-row flex-wrap items-center justify-center rounded border border-slate-700 bg-slate-800 gap-2 mb-2 p-2">
+          {fetchedGroups.map((group) => (
+            <Pressable
+              testID="group-picker-btn-select"
+              key={group.id}
+              className={`w-6 h-6 rounded ${getGroupBgClass(group.position)}`}
+              onPress={() => {
+                onSelectGroup(group);
+                setPaletteOpen(false);
+              }}
+            >
+              <View
+                className={`w-6 h-6 rounded ${getGroupBgClass(group.position)}`}
               />
-            ))}
-            <Button
-              title="Cancel"
-              onPress={() => setGroupSelectModalOpen(false)}
+            </Pressable>
+          ))}
+          <Pressable
+            testID="group-picker-btn-add"
+            className="w-6 h-6 rounded border border-slate-700 bg-slate-800 items-center"
+            onPress={handleAddGroup}
+          >
+            <PlusIcon
+              className={`w-5 h-5 ${fetchedGroups.length >= MAX_GROUPS ? "text-slate-700" : "text-slate-100"}`}
             />
-          </View>
+          </Pressable>
         </View>
-      </Modal>
-    </>
+      )}
+      <View className="flex-row">
+        <Pressable
+          testID="group-picker-btn-change"
+          className="justify-center rounded border border-slate-700 bg-slate-800 p-2 mr-2"
+          onPress={() => setPaletteOpen((open) => !open)}
+        >
+          <View
+            className={`w-6 h-6 rounded ${getGroupBgClass(selectedGroup?.position ?? 1)}`}
+          />
+        </Pressable>
+        <View className="flex-1">{children}</View>
+      </View>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  content: {
-    backgroundColor: "white",
-    padding: 20,
-    borderRadius: 10,
-    minWidth: 250,
-    gap: 10,
-  },
-});

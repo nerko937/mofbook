@@ -4,10 +4,12 @@ import { ChevronUpIcon } from "lucide-nativewind";
 
 type CommonSubmitterProps = {
   externalHandler: (text: string) => Promise<void>;
+  placeholder: string;
 };
 
 export default function TextSubmitter({
   externalHandler,
+  placeholder,
 }: CommonSubmitterProps) {
   const [text, setText] = useState("");
 
@@ -26,7 +28,7 @@ export default function TextSubmitter({
         value={text}
         onChangeText={setText}
         onSubmitEditing={internalHandler}
-        placeholder="Add a todo..."
+        placeholder={placeholder}
       />
       <Pressable
         testID="text-submitter-btn-submit"

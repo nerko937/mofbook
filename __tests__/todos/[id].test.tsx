@@ -1,7 +1,7 @@
 import { screen, waitFor } from 'expo-router/testing-library';
 import { useTodoGroups, useTodoItems, useTodo, useTodos } from '@/hooks/todos';
-import { groupColors } from '@/group-colors';
 import { renderApp, setupUser } from '../helpers/router';
+import { getGroupBorderLeftClass } from '@/group-colors';
 
 jest.mock('@/hooks/todos', () => ({
   useTodos: jest.fn(),
@@ -99,10 +99,10 @@ describe('<TodoDetails />', () => {
     expect(contents[0]).toHaveTextContent('todo 1');
     expect(contents[1]).toHaveTextContent('todo 2');
 
-    const colors = screen.getAllByTestId('todo-item-color');
-    expect(colors).toHaveLength(2);
-    expect(colors[0]).toHaveStyle({ color: groupColors[0] });
-    expect(colors[1]).toHaveStyle({ color: groupColors[1] });
+    const cards = screen.getAllByTestId('todo-group-card');
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(1)));
+    expect(cards[1]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(2)));
 
     const checkboxes = screen.getAllByTestId('todo-item-chbox');
     expect(checkboxes).toHaveLength(2);

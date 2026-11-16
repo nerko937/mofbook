@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet } from "react-native";
+import { FlatList, View } from "react-native";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useState, useEffect, useLayoutEffect } from "react";
 import type { TodoGroup } from "@/db/schema";
@@ -18,7 +18,7 @@ export default function TodoDetailsScreen() {
   const todoId = parseId(id);
 
   if (todoId === null) {
-    return <AppText style={styles.invalid}>Invalid todo id.</AppText>;
+    return <AppText className="p-5">Invalid todo id.</AppText>;
   }
 
   return <TodoDetails todoId={todoId} />;
@@ -91,9 +91,10 @@ function TodoDetails({ todoId }: { todoId: number }) {
   };
 
   return (
-    <>
+    <View className="flex-1">
       <FlatList
-        style={styles.list}
+        className="flex-1"
+        contentContainerClassName="px-5 pt-2"
         data={groupedItems}
         keyExtractor={(entry) => entry.group.id.toString()}
         renderItem={({ item: { group, items } }: { item: TodoItemsGroup }) => (
@@ -111,8 +112,12 @@ function TodoDetails({ todoId }: { todoId: number }) {
         todoId={todoId}
         selectedGroup={selectedGroup}
         onSelectGroup={setSelectedGroup}
-      />
-      <TextSubmitter externalHandler={handleAddItem} />
+      >
+        <TextSubmitter
+          externalHandler={handleAddItem}
+          placeholder="Add an item..."
+        />
+      </GroupPicker>
 
       <ConfirmationModal
         visible={deleteModalOpen}
@@ -123,16 +128,6 @@ function TodoDetails({ todoId }: { todoId: number }) {
         }}
         onDismiss={() => setDeleteModalOpen(false)}
       />
-    </>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  list: {
-    flex: 1,
-  },
-  invalid: {
-    padding: 20,
-    fontSize: 16,
-  },
-});
