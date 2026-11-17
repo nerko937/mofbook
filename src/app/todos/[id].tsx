@@ -8,9 +8,9 @@ import TextSubmitter from "@/components/ui/TextSubmitter";
 import TodoGroupCard, {
   type TodoItemsGroup,
 } from "@/components/todo-details/TodoGroupCard";
-import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import GroupPicker from "@/components/todo-details/GroupPicker";
 import HeaderRight from "@/components/todo-details/HeaderRight";
+import TodoDelConfirmationModal from "@/components/todo-details/TodoDelConfirmationModal";
 import { parseId } from "@/utils/parse-id";
 
 export default function TodoDetailsScreen() {
@@ -32,14 +32,14 @@ function TodoDetails({ todoId }: { todoId: number }) {
   const [selectedGroup, setSelectedGroup] = useState<TodoGroup | undefined>();
   const [checkedIds, setCheckedIds] = useState<Set<number>>(() => new Set());
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [todoName, setTodoName] = useState<string>("");
 
   useEffect(() => {
     void (async () => {
       const todo = await getTodo(todoId);
       if (!todo) throw new Error("Todo not exist.");
-      navigation.setOptions({
-        headerTitle: todo.name,
-      });
+      setTodoName(todo.name);
+      navigation.setOptions({ headerTitle: todo.name });
     })();
   }, [todoId, getTodo, navigation]);
 
@@ -119,8 +119,9 @@ function TodoDetails({ todoId }: { todoId: number }) {
         />
       </GroupPicker>
 
-      <ConfirmationModal
+      <TodoDelConfirmationModal
         visible={deleteModalOpen}
+        todoName={todoName}
         onConfirmation={async () => {
           await deleteTodo(todoId);
           setDeleteModalOpen(false);
