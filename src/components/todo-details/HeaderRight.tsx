@@ -16,11 +16,11 @@ const HeaderRight = ({
     <Pressable
       testID="delete-items-btn-del-checked"
       accessibilityRole="button"
-      className="flex-row items-center gap-1 p-2 bg-blue-800 border border-blue-400 rounded"
+      className="flex-row items-center gap-1 p-2 bg-sky-800 border border-sky-400 rounded"
       onPress={onDeleteSelected}
     >
-      <ListXIcon className="text-blue-200 w-5 h-5" />
-      <Text className="text-blue-200">Clear {selectedCount}</Text>
+      <ListXIcon className="text-sky-200 w-5 h-5" />
+      <Text className="text-sky-200">Clear {selectedCount}</Text>
     </Pressable>
   ) : (
     <Pressable

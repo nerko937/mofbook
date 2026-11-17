@@ -31,10 +31,10 @@ function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
         accessibilityState={{ checked: isChecked }}
         onPress={() => onToggle(item.id)}
         className={`w-6 h-6 items-center justify-center rounded border ${
-          isChecked ? "bg-blue-800 border-blue-400" : "border-slate-700"
+          isChecked ? "bg-sky-800 border-sky-400" : "border-slate-700"
         }`}
       >
-        {isChecked && <CheckIcon className="text-blue-200 w-4 h-4" />}
+        {isChecked && <CheckIcon className="text-sky-200 w-4 h-4" />}
       </Pressable>
     </Pressable>
   );
