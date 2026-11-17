@@ -1,8 +1,8 @@
-import { screen, waitFor } from 'expo-router/testing-library';
-import { useTodoGroups, useTodoItems, useTodo, useTodos } from '@/hooks/todos';
-import { renderApp, setupUser } from './helpers/router';
+import { screen, waitFor } from "expo-router/testing-library";
+import { useTodoGroups, useTodoItems, useTodo, useTodos } from "@/hooks/todos";
+import { renderApp, setupUser } from "./helpers/router";
 
-jest.mock('@/hooks/todos', () => ({
+jest.mock("@/hooks/todos", () => ({
   useTodos: jest.fn(),
   useTodo: jest.fn(),
   useTodoGroups: jest.fn(),
@@ -14,7 +14,7 @@ const mockUseTodo = jest.mocked(useTodo);
 const mockUseTodoGroups = jest.mocked(useTodoGroups);
 const mockUseTodoItems = jest.mocked(useTodoItems);
 
-describe('<Index />', () => {
+describe("<Index />", () => {
   beforeEach(() => {
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
@@ -37,7 +37,7 @@ describe('<Index />', () => {
     });
   });
 
-  test('add todo', async () => {
+  test("add todo", async () => {
     const addTodo = jest.fn();
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
@@ -46,17 +46,17 @@ describe('<Index />', () => {
     });
 
     const user = setupUser();
-    await renderApp('/');
-    expect(screen.queryAllByTestId('todo-row')).toHaveLength(0);
+    await renderApp("/");
+    expect(screen.queryAllByTestId("todo-row")).toHaveLength(0);
 
-    await user.type(screen.getByTestId('text-submitter-input'), 'new todo');
-    await user.press(screen.getByTestId('text-submitter-btn-submit'));
+    await user.type(screen.getByTestId("text-submitter-input"), "new todo");
+    await user.press(screen.getByTestId("text-submitter-btn-submit"));
 
-    expect(addTodo).toHaveBeenCalledWith('new todo');
+    expect(addTodo).toHaveBeenCalledWith("new todo");
   });
 
-  test('renders a stored todo with its groups and navigates to its details', async () => {
-    const todo = { id: 42, name: 'new todo', createdAt: '2026-01-01' };
+  test("renders a stored todo with its groups and navigates to its details", async () => {
+    const todo = { id: 42, name: "new todo", createdAt: "2026-01-01" };
     mockUseTodos.mockReturnValue({
       fetchedTodos: [todo],
       groupsByTodoId: new Map([
@@ -76,12 +76,12 @@ describe('<Index />', () => {
     });
 
     const user = setupUser();
-    await renderApp('/');
-    expect(screen.getByTestId('todo-row')).toHaveTextContent('new todo');
-    expect(screen.getAllByTestId('group-circle')).toHaveLength(2);
+    await renderApp("/");
+    expect(screen.getByTestId("todo-row")).toHaveTextContent("new todo");
+    expect(screen.getAllByTestId("group-circle")).toHaveLength(2);
 
-    await user.press(screen.getByTestId('todo-row'));
+    await user.press(screen.getByTestId("todo-row"));
 
-    await waitFor(() => expect(screen).toHavePathname('/todos/42'));
+    await waitFor(() => expect(screen).toHavePathname("/todos/42"));
   });
 });

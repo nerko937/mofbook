@@ -1,5 +1,8 @@
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 import { TrashIcon, ListXIcon } from "lucide-nativewind";
+import AppPressable from "@/components/ui/AppPressable";
+import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { cn } from "@/utils/cn";
 
 type HeaderRightProps = {
   selectedCount: number;
@@ -13,25 +16,25 @@ const HeaderRight = ({
   onDeleteTodo,
 }: HeaderRightProps) => {
   return selectedCount > 0 ? (
-    <Pressable
+    <AppPressable
       testID="delete-items-btn-del-checked"
       accessibilityRole="button"
-      className="flex-row items-center gap-1 p-2 bg-sky-800 border border-sky-400 rounded active:opacity-70 transition-opacity duration-500"
+      className="flex-row items-center gap-1 rounded border border-sky-400 bg-sky-800 p-2"
       onPress={onDeleteSelected}
     >
-      <ListXIcon className="text-sky-200 w-5 h-5" />
+      <ListXIcon className="size-5 text-sky-200" />
       <Text className="text-sky-200">Clear {selectedCount}</Text>
-    </Pressable>
+    </AppPressable>
   ) : (
-    <Pressable
+    <AppPressable
       testID="delete-todo-btn-modal-opn"
-      className="rounded border border-slate-700 bg-slate-800 p-2 active:opacity-70 transition-opacity duration-500"
+      className={cn(SURFACE_CLASSES, "p-2")}
       accessibilityRole="button"
       accessibilityLabel="Delete todo"
       onPress={onDeleteTodo}
     >
-      <TrashIcon className="text-slate-300 w-6 h-6" />
-    </Pressable>
+      <TrashIcon className="size-6 text-slate-300" />
+    </AppPressable>
   );
 };
 

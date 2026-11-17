@@ -1,5 +1,5 @@
 import { type ComponentProps, type ReactNode } from "react";
-import { KeyboardAvoidingView, Pressable, View } from "react-native";
+import { KeyboardAvoidingView, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -7,6 +7,7 @@ import {
 import { Stack, useRouter } from "expo-router";
 import { ChevronLeftIcon } from "lucide-nativewind";
 import colors from "tailwindcss/colors";
+import AppPressable from "@/components/ui/AppPressable";
 
 type StackProps = ComponentProps<typeof Stack>;
 
@@ -40,19 +41,19 @@ export default function AppStack({
       }
       screenOptions={(args) => ({
         headerBackground: () => (
-          <View className="flex-1 bg-slate-900 border-b border-slate-700" />
+          <View className="flex-1 border-b border-slate-700 bg-slate-900" />
         ),
         headerShadowVisible: false,
         headerLeft: ({ canGoBack }) =>
           canGoBack ? (
-            <Pressable
+            <AppPressable
               accessibilityRole="button"
               accessibilityLabel="Go back"
               onPress={() => router.back()}
-              className="mr-4 active:opacity-70 transition-opacity duration-500"
+              className="mr-4"
             >
-              <ChevronLeftIcon className="text-slate-100 w-8 h-8" />
-            </Pressable>
+              <ChevronLeftIcon className="size-8 text-slate-100" />
+            </AppPressable>
           ) : null,
         headerTintColor: colors.slate[100],
         headerTitleAlign: "left",

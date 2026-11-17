@@ -1,6 +1,9 @@
-import { View, TextInput, Pressable } from "react-native";
+import { View, TextInput } from "react-native";
 import { useState } from "react";
 import { ChevronUpIcon } from "lucide-nativewind";
+import AppPressable from "@/components/ui/AppPressable";
+import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { cn } from "@/utils/cn";
 
 type CommonSubmitterProps = {
   externalHandler: (text: string) => Promise<void>;
@@ -21,24 +24,27 @@ export default function TextSubmitter({
   };
 
   return (
-    <View className="flex flex-row items-stretch justify-between">
+    <View className="flex-row items-stretch justify-between">
       <TextInput
         testID="text-submitter-input"
-        className="flex-1 rounded border border-slate-700 bg-slate-800 text-slate-100 placeholder:text-slate-400 pl-3"
+        className={cn(
+          SURFACE_CLASSES,
+          "flex-1 pl-3 text-slate-100 placeholder:text-slate-400",
+        )}
         value={text}
         onChangeText={setText}
         onSubmitEditing={internalHandler}
         placeholder={placeholder}
       />
-      <Pressable
+      <AppPressable
         testID="text-submitter-btn-submit"
         accessibilityRole="button"
         accessibilityLabel="Submit"
-        className="rounded border border-slate-700 bg-slate-800 p-2 ml-2 active:opacity-70 transition-opacity duration-500"
+        className={cn(SURFACE_CLASSES, "ml-2 p-2")}
         onPress={internalHandler}
       >
         <ChevronUpIcon className="text-slate-100" />
-      </Pressable>
+      </AppPressable>
     </View>
   );
 }

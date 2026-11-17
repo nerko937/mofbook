@@ -17,7 +17,7 @@ export default function Index() {
           <TodoRow todo={todo} groups={groupsByTodoId.get(todo.id) ?? []} />
         )}
       />
-      <View className="px-5 pt-2 border-t border-slate-700">
+      <View className="border-t border-slate-700 px-5 pt-2">
         <TextSubmitter externalHandler={addTodo} placeholder="Add a todo..." />
       </View>
     </>

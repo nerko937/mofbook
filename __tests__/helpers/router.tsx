@@ -1,7 +1,10 @@
-import { renderRouter, type RenderRouterOptions } from 'expo-router/testing-library';
-import { userEvent } from '@testing-library/react-native';
-import { Stack } from 'expo-router';
-import type { ComponentType } from 'react';
+import {
+  renderRouter,
+  type RenderRouterOptions,
+} from "expo-router/testing-library";
+import { userEvent } from "@testing-library/react-native";
+import { Stack } from "expo-router";
+import type { ComponentType } from "react";
 
 export function TestRootLayout() {
   return (
@@ -12,17 +15,17 @@ export function TestRootLayout() {
   );
 }
 
-type RenderAppOptions = Omit<RenderRouterOptions, 'initialUrl'> & {
+type RenderAppOptions = Omit<RenderRouterOptions, "initialUrl"> & {
   routeOverrides?: Record<string, ComponentType>;
 };
 
 export async function renderApp(
-  initialUrl = '/',
+  initialUrl = "/",
   { routeOverrides, ...options }: RenderAppOptions = {},
 ) {
   return renderRouter(
     {
-      appDir: './src/app',
+      appDir: "./src/app",
       overrides: {
         _layout: TestRootLayout,
         ...routeOverrides,

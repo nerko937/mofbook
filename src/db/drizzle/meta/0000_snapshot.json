@@ -39,18 +39,12 @@
       "indexes": {
         "todo_groups_todo_id_position_uk": {
           "name": "todo_groups_todo_id_position_uk",
-          "columns": [
-            "todo_id",
-            "position"
-          ],
+          "columns": ["todo_id", "position"],
           "isUnique": true
         },
         "todo_groups_todo_id_color_index_uk": {
           "name": "todo_groups_todo_id_color_index_uk",
-          "columns": [
-            "todo_id",
-            "color_index"
-          ],
+          "columns": ["todo_id", "color_index"],
           "isUnique": true
         }
       },
@@ -59,12 +53,8 @@
           "name": "todo_groups_todo_id_todos_id_fk",
           "tableFrom": "todo_groups",
           "tableTo": "todos",
-          "columnsFrom": [
-            "todo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["todo_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -108,10 +98,7 @@
       "indexes": {
         "todo_items_group_id_position_uk": {
           "name": "todo_items_group_id_position_uk",
-          "columns": [
-            "group_id",
-            "position"
-          ],
+          "columns": ["group_id", "position"],
           "isUnique": true
         }
       },
@@ -120,12 +107,8 @@
           "name": "todo_items_group_id_todo_groups_id_fk",
           "tableFrom": "todo_items",
           "tableTo": "todo_groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
