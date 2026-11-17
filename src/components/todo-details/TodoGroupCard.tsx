@@ -17,25 +17,25 @@ function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
   return (
     <Pressable
       testID="todo-item-row"
-      accessible={false}
-      className={`flex-row items-center justify-between p-2 ${!isLast && "border-b border-slate-700"} active:opacity-70 transition-opacity duration-500`}
+      accessibilityRole="checkbox"
+      accessibilityLabel={item.content}
+      accessibilityState={{ checked: isChecked }}
+      className={`flex-row items-center justify-between p-2 ${isLast ? "" : "border-b border-slate-700"} active:opacity-70 transition-opacity duration-500`}
       onPress={() => onToggle(item.id)}
     >
-      <AppText testID="todo-item-content" className="text-lg">
+      <AppText testID="todo-item-content" className="text-lg flex-1 mr-2">
         {item.content}
       </AppText>
-      <Pressable
-        testID="todo-item-chbox"
-        accessibilityRole="checkbox"
-        accessibilityLabel={item.content}
-        accessibilityState={{ checked: isChecked }}
-        onPress={() => onToggle(item.id)}
+      {/* Purely visual: the whole row is the checkbox */}
+      <View
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
         className={`w-6 h-6 items-center justify-center rounded border ${
           isChecked ? "bg-sky-800 border-sky-400" : "border-slate-600"
-        } active:opacity-70 transition-opacity duration-500`}
+        }`}
       >
         {isChecked && <CheckIcon className="text-sky-200 w-4 h-4" />}
-      </Pressable>
+      </View>
     </Pressable>
   );
 }

@@ -9,6 +9,9 @@ import {
 } from "@/group-colors";
 import { useTodoGroups } from "@/hooks/todos";
 
+// Palette items are 8px apart, so 4px per side is the most that won't overlap.
+const PALETTE_HIT_SLOP = 4;
+
 type GroupPickerProps = {
   todoId: number;
   selectedGroup: TodoGroup | undefined;
@@ -61,20 +64,18 @@ export default function GroupPicker({
               accessibilityRole="button"
               accessibilityLabel={`Select group ${group.position}`}
               key={group.id}
+              hitSlop={PALETTE_HIT_SLOP}
               className={`w-6 h-6 rounded ${getGroupBgClass(group.colorIndex)} active:opacity-70 transition-opacity duration-500`}
               onPress={() => {
                 onSelectGroup(group);
                 setPaletteOpen(false);
               }}
-            >
-              <View
-                className={`w-6 h-6 rounded ${getGroupBgClass(group.colorIndex)}`}
-              />
-            </Pressable>
+            />
           ))}
           <Pressable
             testID="group-picker-btn-add"
             accessibilityLabel="Add group"
+            hitSlop={PALETTE_HIT_SLOP}
             className="w-6 h-6 rounded border border-slate-700 bg-slate-800 items-center active:opacity-70 transition-opacity duration-500"
             accessibilityRole="button"
             accessibilityState={{ disabled: isAddDisabled }}

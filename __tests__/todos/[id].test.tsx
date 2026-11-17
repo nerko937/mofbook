@@ -110,7 +110,7 @@ describe('<TodoDetails />', () => {
     expect(cards[0]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(0)));
     expect(cards[1]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(1)));
 
-    const checkboxes = screen.getAllByTestId('todo-item-chbox');
+    const checkboxes = screen.getAllByTestId('todo-item-row');
     expect(checkboxes).toHaveLength(2);
     expect(checkboxes[0]).not.toBeChecked();
     expect(checkboxes[1]).not.toBeChecked();
@@ -191,12 +191,12 @@ describe('<TodoDetails />', () => {
 
     expect(screen.queryByTestId('delete-items-btn-del-checked')).toBe(null);
 
-    const checkboxes = screen.getAllByTestId('todo-item-chbox');
-    // check one by pressing checkbox
-    await user.press(checkboxes[0]!);
-    // check second by pressing row
     const rows = screen.getAllByTestId('todo-item-row');
+    await user.press(rows[0]!);
     await user.press(rows[1]!);
+    expect(rows[0]).toBeChecked();
+    expect(rows[1]).toBeChecked();
+    expect(rows[2]).not.toBeChecked();
 
     await user.press(screen.getByTestId('delete-items-btn-del-checked'));
     expect(deleteTodoItems).toHaveBeenCalledWith([1, 2]);
