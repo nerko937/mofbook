@@ -18,7 +18,7 @@ export default function TodoRow({ todo, groups }: TodoRowProps) {
         <View
           key={group.id}
           testID="group-circle"
-          className={`w-4 h-4 rounded-full border border-slate-800 ${index > 0 ? "-ml-1.5" : ""} ${getGroupBgClass(group.position)}`}
+          className={`w-4 h-4 rounded-full border border-slate-800 ${index > 0 ? "-ml-1.5" : ""} ${getGroupBgClass(group.colorIndex)}`}
         />
       ))}
     </View>

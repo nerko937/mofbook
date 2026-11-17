@@ -19,14 +19,24 @@ export const MAX_GROUPS = Object.keys(groupClasses).length;
 
 const groupClassList = Object.values(groupClasses);
 
-function getGroupClasses(position: number) {
-  return groupClassList[position - 1] ?? groupClasses.red;
+/** Random color index (0..MAX_GROUPS-1) not in `takenIndexes`, or undefined if none is left. */
+export function pickRandomColorIndex(
+  takenIndexes: readonly number[],
+): number | undefined {
+  const free = groupClassList
+    .map((_, index) => index)
+    .filter((index) => !takenIndexes.includes(index));
+  return free[Math.floor(Math.random() * free.length)];
 }
 
-export function getGroupBgClass(position: number): string {
-  return getGroupClasses(position).bg;
+function getGroupClasses(colorIndex: number) {
+  return groupClassList[colorIndex] ?? groupClasses.red;
 }
 
-export function getGroupBorderLeftClass(position: number): string {
-  return getGroupClasses(position).borderLeft;
+export function getGroupBgClass(colorIndex: number): string {
+  return getGroupClasses(colorIndex).bg;
+}
+
+export function getGroupBorderLeftClass(colorIndex: number): string {
+  return getGroupClasses(colorIndex).borderLeft;
 }

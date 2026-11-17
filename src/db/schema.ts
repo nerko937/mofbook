@@ -19,8 +19,12 @@ export const todoGroups = sqliteTable(
       .references(() => todos.id, { onDelete: "cascade" })
       .notNull(),
     position: integer("position").notNull(),
+    colorIndex: integer("color_index").notNull(),
   },
-  (t) => [unique("todo_groups_todo_id_position_uk").on(t.todoId, t.position)],
+  (t) => [
+    unique("todo_groups_todo_id_position_uk").on(t.todoId, t.position),
+    unique("todo_groups_todo_id_color_index_uk").on(t.todoId, t.colorIndex),
+  ],
 );
 export type TodoGroup = typeof todoGroups.$inferSelect;
 export type NewTodoGroup = typeof todoGroups.$inferInsert;

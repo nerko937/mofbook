@@ -1,7 +1,11 @@
 import { screen, waitFor } from 'expo-router/testing-library';
 import { useTodoGroups, useTodoItems, useTodo, useTodos } from '@/hooks/todos';
 import { renderApp, setupUser } from '../helpers/router';
-import { getGroupBorderLeftClass } from '@/group-colors';
+import {
+  getGroupBorderLeftClass,
+  MAX_GROUPS,
+  pickRandomColorIndex,
+} from '@/group-colors';
 
 jest.mock('@/hooks/todos', () => ({
   useTodos: jest.fn(),
@@ -33,8 +37,8 @@ describe('<TodoDetails />', () => {
     });
     mockUseTodoGroups.mockReturnValue({
       fetchedGroups: [
-        { id: 1, todoId: 1, position: 1 },
-        { id: 2, todoId: 1, position: 2 },
+        { id: 1, todoId: 1, position: 1, colorIndex: 0 },
+        { id: 2, todoId: 1, position: 2, colorIndex: 1 },
       ],
       addTodoGroup: jest.fn(),
       ensureFirstGroup: jest.fn(),
@@ -83,11 +87,11 @@ describe('<TodoDetails />', () => {
       fetchedItems: [
         {
           item: { id: 1, groupId: 1, content: 'todo 1', position: 1 },
-          group: { id: 1, todoId: 1, position: 1 },
+          group: { id: 1, todoId: 1, position: 1, colorIndex: 0 },
         },
         {
           item: { id: 2, groupId: 2, content: 'todo 2', position: 2 },
-          group: { id: 2, todoId: 1, position: 2 },
+          group: { id: 2, todoId: 1, position: 2, colorIndex: 1 },
         },
       ],
       addTodoItem: jest.fn(),
@@ -103,8 +107,8 @@ describe('<TodoDetails />', () => {
 
     const cards = screen.getAllByTestId('todo-group-card');
     expect(cards).toHaveLength(2);
-    expect(cards[0]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(1)));
-    expect(cards[1]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(2)));
+    expect(cards[0]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(0)));
+    expect(cards[1]).toHaveProp('className', expect.stringContaining(getGroupBorderLeftClass(1)));
 
     const checkboxes = screen.getAllByTestId('todo-item-chbox');
     expect(checkboxes).toHaveLength(2);
@@ -115,7 +119,7 @@ describe('<TodoDetails />', () => {
   test('adding new group', async () => {
     const addTodoGroup = jest.fn();
     mockUseTodoGroups.mockReturnValue({
-      fetchedGroups: [{ id: 1, todoId: 1, position: 1 }],
+      fetchedGroups: [{ id: 1, todoId: 1, position: 1, colorIndex: 0 }],
       addTodoGroup: addTodoGroup,
       ensureFirstGroup: jest.fn(),
     });
@@ -125,7 +129,27 @@ describe('<TodoDetails />', () => {
 
     await user.press(screen.getByTestId('group-picker-btn-change'));
     await user.press(screen.getByTestId('group-picker-btn-add'));
-    expect(addTodoGroup).toHaveBeenCalledWith({ todoId: 1, position: 2 });
+    expect(addTodoGroup).toHaveBeenCalledWith({
+      todoId: 1,
+      position: 2,
+      colorIndex: expect.any(Number),
+    });
+    const { colorIndex } = addTodoGroup.mock.calls[0][0];
+    expect(colorIndex).not.toBe(0);
+    expect(colorIndex).toBeGreaterThanOrEqual(0);
+    expect(colorIndex).toBeLessThan(MAX_GROUPS);
+  });
+
+  test('picks a random free color index, never a taken one', () => {
+    const taken = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    expect(pickRandomColorIndex(taken)).toBe(9);
+    expect(pickRandomColorIndex([...taken, 9])).toBeUndefined();
+
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    expect(pickRandomColorIndex([0])).toBe(1);
+    jest.spyOn(Math, 'random').mockReturnValue(0.999);
+    expect(pickRandomColorIndex([0])).toBe(MAX_GROUPS - 1);
+    jest.restoreAllMocks();
   });
 
   test('ensures the first group exists when entering a todo', async () => {
@@ -147,15 +171,15 @@ describe('<TodoDetails />', () => {
       fetchedItems: [
         {
           item: { id: 1, groupId: 1, content: 'todo 1', position: 1 },
-          group: { id: 1, todoId: 1, position: 1 },
+          group: { id: 1, todoId: 1, position: 1, colorIndex: 0 },
         },
         {
           item: { id: 2, groupId: 2, content: 'todo 2', position: 2 },
-          group: { id: 2, todoId: 1, position: 2 },
+          group: { id: 2, todoId: 1, position: 2, colorIndex: 1 },
         },
         {
           item: { id: 3, groupId: 3, content: 'todo 3', position: 3 },
-          group: { id: 3, todoId: 1, position: 3 },
+          group: { id: 3, todoId: 1, position: 3, colorIndex: 2 },
         },
       ],
       addTodoItem: jest.fn(),

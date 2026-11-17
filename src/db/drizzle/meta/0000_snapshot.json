@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "de980639-61b3-46fb-b086-39a26eeb520e",
+  "id": "5ffc03cb-adcf-44bc-839b-92652c990e15",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "todo_groups": {
@@ -27,6 +27,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "color_index": {
+          "name": "color_index",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -35,6 +42,14 @@
           "columns": [
             "todo_id",
             "position"
+          ],
+          "isUnique": true
+        },
+        "todo_groups_todo_id_color_index_uk": {
+          "name": "todo_groups_todo_id_color_index_uk",
+          "columns": [
+            "todo_id",
+            "color_index"
           ],
           "isUnique": true
         }

@@ -2,7 +2,11 @@ import { useState, useEffect, type ReactNode } from "react";
 import { View, Pressable } from "react-native";
 import { PlusIcon } from "lucide-nativewind";
 import type { TodoGroup } from "@/db/schema";
-import { getGroupBgClass, MAX_GROUPS } from "@/group-colors";
+import {
+  getGroupBgClass,
+  MAX_GROUPS,
+  pickRandomColorIndex,
+} from "@/group-colors";
 import { useTodoGroups } from "@/hooks/todos";
 
 type GroupPickerProps = {
@@ -35,10 +39,14 @@ export default function GroupPicker({
   const isAddDisabled = fetchedGroups.length >= MAX_GROUPS;
 
   const handleAddGroup = async () => {
-    if (isAddDisabled) return;
+    const colorIndex = pickRandomColorIndex(
+      fetchedGroups.map((group) => group.colorIndex),
+    );
+    if (colorIndex === undefined) return;
     const newGroup = await addTodoGroup({
       todoId,
       position: fetchedGroups.length + 1,
+      colorIndex,
     });
     onSelectGroup(newGroup);
   };
@@ -53,14 +61,14 @@ export default function GroupPicker({
               accessibilityRole="button"
               accessibilityLabel={`Select group ${group.position}`}
               key={group.id}
-              className={`w-6 h-6 rounded ${getGroupBgClass(group.position)} active:opacity-70 transition-opacity duration-500`}
+              className={`w-6 h-6 rounded ${getGroupBgClass(group.colorIndex)} active:opacity-70 transition-opacity duration-500`}
               onPress={() => {
                 onSelectGroup(group);
                 setPaletteOpen(false);
               }}
             >
               <View
-                className={`w-6 h-6 rounded ${getGroupBgClass(group.position)}`}
+                className={`w-6 h-6 rounded ${getGroupBgClass(group.colorIndex)}`}
               />
             </Pressable>
           ))}
@@ -88,7 +96,7 @@ export default function GroupPicker({
           onPress={() => setPaletteOpen((open) => !open)}
         >
           <View
-            className={`w-6 h-6 rounded ${getGroupBgClass(selectedGroup?.position ?? 1)}`}
+            className={`w-6 h-6 rounded ${getGroupBgClass(selectedGroup?.colorIndex ?? 0)}`}
           />
         </Pressable>
         <View className="flex-1">{children}</View>

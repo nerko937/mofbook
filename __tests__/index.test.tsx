@@ -63,8 +63,8 @@ describe('<Index />', () => {
         [
           42,
           [
-            { id: 1, todoId: 42, position: 1 },
-            { id: 2, todoId: 42, position: 2 },
+            { id: 1, todoId: 42, position: 1, colorIndex: 0 },
+            { id: 2, todoId: 42, position: 2, colorIndex: 1 },
           ],
         ],
       ]),

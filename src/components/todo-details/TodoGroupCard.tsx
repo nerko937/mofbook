@@ -56,7 +56,7 @@ export default function TodoGroupCard({
   return (
     <View
       testID="todo-group-card"
-      className={`rounded border border-slate-700 border-l-4 bg-slate-800 mb-2 ${getGroupBorderLeftClass(group.position)}`}
+      className={`rounded border border-slate-700 border-l-4 bg-slate-800 mb-2 ${getGroupBorderLeftClass(group.colorIndex)}`}
     >
       {items.map((item, index) => (
         <TodoItemRow

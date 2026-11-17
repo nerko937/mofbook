@@ -9,6 +9,7 @@ import {
   type Todo,
   type TodoGroup,
 } from "@/db/schema";
+import { pickRandomColorIndex } from "@/group-colors";
 
 export function getTodosQuery() {
   return db.select().from(todos).orderBy(todos.createdAt);
@@ -30,7 +31,7 @@ export async function addTodo(name: string): Promise<void> {
 export async function ensureFirstGroup(todoId: number): Promise<void> {
   await db
     .insert(todoGroups)
-    .values({ todoId, position: 1 })
+    .values({ todoId, position: 1, colorIndex: pickRandomColorIndex([]) ?? 0 })
     .onConflictDoNothing();
 }
 
@@ -54,12 +55,9 @@ export async function deleteTodo(todoId: number): Promise<void> {
 }
 
 export async function addTodoGroup(
-  input: Pick<NewTodoGroup, "todoId" | "position">,
+  input: Pick<NewTodoGroup, "todoId" | "position" | "colorIndex">,
 ): Promise<TodoGroup> {
-  const [group] = await db
-    .insert(todoGroups)
-    .values({ todoId: input.todoId, position: input.position })
-    .returning();
+  const [group] = await db.insert(todoGroups).values(input).returning();
   if (!group) {
     throw new Error("insert todo group returned no row");
   }
