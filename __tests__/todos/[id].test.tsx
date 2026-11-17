@@ -37,6 +37,7 @@ describe('<TodoDetails />', () => {
         { id: 2, todoId: 1, position: 2 },
       ],
       addTodoGroup: jest.fn(),
+      ensureFirstGroup: jest.fn(),
     });
     mockUseTodoItems.mockReturnValue({
       fetchedItems: [],
@@ -116,6 +117,7 @@ describe('<TodoDetails />', () => {
     mockUseTodoGroups.mockReturnValue({
       fetchedGroups: [{ id: 1, todoId: 1, position: 1 }],
       addTodoGroup: addTodoGroup,
+      ensureFirstGroup: jest.fn(),
     });
 
     const user = setupUser();
@@ -124,6 +126,19 @@ describe('<TodoDetails />', () => {
     await user.press(screen.getByTestId('group-picker-btn-change'));
     await user.press(screen.getByTestId('group-picker-btn-add'));
     expect(addTodoGroup).toHaveBeenCalledWith({ todoId: 1, position: 2 });
+  });
+
+  test('ensures the first group exists when entering a todo', async () => {
+    const ensureFirstGroup = jest.fn();
+    mockUseTodoGroups.mockReturnValue({
+      fetchedGroups: [],
+      addTodoGroup: jest.fn(),
+      ensureFirstGroup,
+    });
+
+    await renderApp('/todos/1');
+
+    expect(ensureFirstGroup).toHaveBeenCalledWith(1);
   });
 
   test('deleting todo items', async () => {

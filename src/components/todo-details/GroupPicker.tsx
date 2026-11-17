@@ -20,7 +20,12 @@ export default function GroupPicker({
 }: GroupPickerProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const { fetchedGroups, addTodoGroup } = useTodoGroups(todoId);
+  const { fetchedGroups, addTodoGroup, ensureFirstGroup } =
+    useTodoGroups(todoId);
+
+  useEffect(() => {
+    void ensureFirstGroup(todoId);
+  }, [todoId, ensureFirstGroup]);
 
   useEffect(() => {
     const lastGroup = fetchedGroups.at(-1);

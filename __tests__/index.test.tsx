@@ -28,6 +28,7 @@ describe('<Index />', () => {
     mockUseTodoGroups.mockReturnValue({
       fetchedGroups: [],
       addTodoGroup: jest.fn(),
+      ensureFirstGroup: jest.fn(),
     });
     mockUseTodoItems.mockReturnValue({
       fetchedItems: [],

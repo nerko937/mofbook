@@ -24,23 +24,16 @@ export async function getTodo(todoId: number): Promise<Todo | undefined> {
 }
 
 export async function addTodo(name: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    const [inserted] = await tx
-      .insert(todos)
-      .values({ name })
-      .returning({ id: todos.id });
-    if (!inserted) {
-      throw new Error("insert todo returned no row");
-    }
-
-    await tx.insert(todoGroups).values({ todoId: inserted.id, position: 1 });
-  });
+  await db.insert(todos).values({ name });
 }
 
-/**
- * Must select `from(todoGroups)`: useLiveQuery only watches the primary table,
- * so this keeps the list in sync when groups are added or removed.
- */
+export async function ensureFirstGroup(todoId: number): Promise<void> {
+  await db
+    .insert(todoGroups)
+    .values({ todoId, position: 1 })
+    .onConflictDoNothing();
+}
+
 export function getAllGroupsQuery() {
   return db
     .select()

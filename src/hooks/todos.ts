@@ -11,6 +11,7 @@ import {
   getTodo,
   deleteTodoItems,
   deleteTodo,
+  ensureFirstGroup,
 } from "@/db/todos.repository";
 
 const NO_TODOS: never[] = [];
@@ -48,6 +49,7 @@ export function useTodoGroups(todoId: number) {
   return {
     fetchedGroups: data ?? NO_GROUPS,
     addTodoGroup,
+    ensureFirstGroup,
   };
 }
 
