@@ -20,6 +20,7 @@ describe('<TodoDetails />', () => {
     jest.clearAllMocks();
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
+      groupsByTodoId: new Map(),
       addTodo: jest.fn(),
     });
     mockUseTodo.mockReturnValue({

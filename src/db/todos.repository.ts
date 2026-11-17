@@ -37,6 +37,17 @@ export async function addTodo(name: string): Promise<void> {
   });
 }
 
+/**
+ * Must select `from(todoGroups)`: useLiveQuery only watches the primary table,
+ * so this keeps the list in sync when groups are added or removed.
+ */
+export function getAllGroupsQuery() {
+  return db
+    .select()
+    .from(todoGroups)
+    .orderBy(todoGroups.todoId, todoGroups.position);
+}
+
 export function getTodoGroupsQuery(todoId: number) {
   return db
     .select()

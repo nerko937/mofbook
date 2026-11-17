@@ -1,8 +1,10 @@
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
+import type { TodoGroup } from "@/db/schema";
 import {
   addTodo,
   addTodoGroup,
   addTodoItem,
+  getAllGroupsQuery,
   getTodoGroupsQuery,
   getTodoItemsQuery,
   getTodosQuery,
@@ -24,9 +26,18 @@ export function useTodo() {
 
 export function useTodos() {
   const { data } = useLiveQuery(getTodosQuery(), []);
+  const { data: groups } = useLiveQuery(getAllGroupsQuery(), []);
+
+  const groupsByTodoId = new Map<number, TodoGroup[]>();
+  for (const group of groups ?? NO_GROUPS) {
+    const todoGroups = groupsByTodoId.get(group.todoId);
+    if (todoGroups) todoGroups.push(group);
+    else groupsByTodoId.set(group.todoId, [group]);
+  }
 
   return {
     fetchedTodos: data ?? NO_TODOS,
+    groupsByTodoId,
     addTodo,
   };
 }

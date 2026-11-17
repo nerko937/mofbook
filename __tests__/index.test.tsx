@@ -18,6 +18,7 @@ describe('<Index />', () => {
   beforeEach(() => {
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
+      groupsByTodoId: new Map(),
       addTodo: jest.fn(),
     });
     mockUseTodo.mockReturnValue({
@@ -39,6 +40,7 @@ describe('<Index />', () => {
     const addTodo = jest.fn();
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
+      groupsByTodoId: new Map(),
       addTodo,
     });
 
@@ -52,10 +54,19 @@ describe('<Index />', () => {
     expect(addTodo).toHaveBeenCalledWith('new todo');
   });
 
-  test('navigates to todo details when a row is pressed', async () => {
+  test('renders a stored todo with its groups and navigates to its details', async () => {
     const todo = { id: 42, name: 'new todo', createdAt: '2026-01-01' };
     mockUseTodos.mockReturnValue({
       fetchedTodos: [todo],
+      groupsByTodoId: new Map([
+        [
+          42,
+          [
+            { id: 1, todoId: 42, position: 1 },
+            { id: 2, todoId: 42, position: 2 },
+          ],
+        ],
+      ]),
       addTodo: jest.fn(),
     });
     mockUseTodo.mockReturnValue({
@@ -66,6 +77,7 @@ describe('<Index />', () => {
     const user = setupUser();
     await renderApp('/');
     expect(screen.getByTestId('todo-row')).toHaveTextContent('new todo');
+    expect(screen.getAllByTestId('group-circle')).toHaveLength(2);
 
     await user.press(screen.getByTestId('todo-row'));
 
