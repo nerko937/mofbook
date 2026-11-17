@@ -27,6 +27,7 @@ export default function TodoDelConfirmationModal({
             <Pressable
               className="rounded border border-red-400 bg-red-800 flex-row justify-center items-center flex-1 gap-2 p-2"
               testID="todo-del-conf-btn-confirm"
+              accessibilityRole="button"
               onPress={onConfirmation}
             >
               <TrashIcon className="text-red-200" />
@@ -35,6 +36,7 @@ export default function TodoDelConfirmationModal({
             <Pressable
               className="rounded border border-slate-500 flex-row justify-center items-center flex-1 gap-2 p-2"
               testID="todo-del-conf-btn-dismiss"
+              accessibilityRole="button"
               onPress={onDismiss}
             >
               <XIcon className="text-slate-200" />

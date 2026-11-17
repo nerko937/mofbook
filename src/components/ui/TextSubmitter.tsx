@@ -32,6 +32,8 @@ export default function TextSubmitter({
       />
       <Pressable
         testID="text-submitter-btn-submit"
+        accessibilityRole="button"
+        accessibilityLabel="Submit"
         className="rounded border border-slate-700 bg-slate-800 p-2 ml-2"
         onPress={internalHandler}
       >

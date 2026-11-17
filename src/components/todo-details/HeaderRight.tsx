@@ -15,6 +15,7 @@ const HeaderRight = ({
   return selectedCount > 0 ? (
     <Pressable
       testID="delete-items-btn-del-checked"
+      accessibilityRole="button"
       className="flex-row items-center gap-1 p-2 bg-blue-800 border border-blue-400 rounded"
       onPress={onDeleteSelected}
     >
@@ -22,7 +23,12 @@ const HeaderRight = ({
       <Text className="text-blue-200">Clear {selectedCount}</Text>
     </Pressable>
   ) : (
-    <Pressable testID="delete-todo-btn-modal-opn" onPress={onDeleteTodo}>
+    <Pressable
+      testID="delete-todo-btn-modal-opn"
+      accessibilityRole="button"
+      accessibilityLabel="Delete todo"
+      onPress={onDeleteTodo}
+    >
       <TrashIcon className="text-slate-400 w-6.5 h-6.5" />
     </Pressable>
   );

@@ -27,8 +27,10 @@ export default function GroupPicker({
     if (selectedGroup === undefined && lastGroup) onSelectGroup(lastGroup);
   }, [fetchedGroups, selectedGroup, onSelectGroup]);
 
+  const isAddDisabled = fetchedGroups.length >= MAX_GROUPS;
+
   const handleAddGroup = async () => {
-    if (fetchedGroups.length >= MAX_GROUPS) return;
+    if (isAddDisabled) return;
     const newGroup = await addTodoGroup({
       todoId,
       position: fetchedGroups.length + 1,
@@ -43,6 +45,8 @@ export default function GroupPicker({
           {fetchedGroups.map((group) => (
             <Pressable
               testID="group-picker-btn-select"
+              accessibilityRole="button"
+              accessibilityLabel={`Select group ${group.position}`}
               key={group.id}
               className={`w-6 h-6 rounded ${getGroupBgClass(group.position)}`}
               onPress={() => {
@@ -57,11 +61,15 @@ export default function GroupPicker({
           ))}
           <Pressable
             testID="group-picker-btn-add"
+            accessibilityLabel="Add group"
             className="w-6 h-6 rounded border border-slate-700 bg-slate-800 items-center"
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isAddDisabled }}
+            disabled={isAddDisabled}
             onPress={handleAddGroup}
           >
             <PlusIcon
-              className={`w-5 h-5 ${fetchedGroups.length >= MAX_GROUPS ? "text-slate-700" : "text-slate-100"}`}
+              className={`w-5 h-5 ${isAddDisabled ? "text-slate-700" : "text-slate-100"}`}
             />
           </Pressable>
         </View>
@@ -69,6 +77,8 @@ export default function GroupPicker({
       <View className="flex-row">
         <Pressable
           testID="group-picker-btn-change"
+          accessibilityRole="button"
+          accessibilityLabel="Change group"
           className="justify-center rounded border border-slate-700 bg-slate-800 p-2 mr-2"
           onPress={() => setPaletteOpen((open) => !open)}
         >

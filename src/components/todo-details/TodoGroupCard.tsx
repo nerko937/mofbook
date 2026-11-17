@@ -1,9 +1,8 @@
 import { Pressable, View } from "react-native";
-import { Checkbox } from "expo-checkbox";
+import { CheckIcon } from "lucide-nativewind";
 import type { TodoGroup, TodoItem } from "@/db/schema";
 import { getGroupBorderLeftClass } from "@/group-colors";
 import AppText from "@/components/ui/AppText";
-import colors from "tailwindcss/colors";
 
 export type TodoItemsGroup = { group: TodoGroup; items: TodoItem[] };
 
@@ -18,18 +17,25 @@ function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
   return (
     <Pressable
       testID="todo-item-row"
+      accessible={false}
       className={`flex-row items-center justify-between p-2 ${!isLast && "border-b border-slate-700"}`}
       onPress={() => onToggle(item.id)}
     >
       <AppText testID="todo-item-content" className="text-lg">
         {item.content}
       </AppText>
-      <Checkbox
+      <Pressable
         testID="todo-item-chbox"
-        value={isChecked}
-        onValueChange={() => onToggle(item.id)}
-        color={isChecked ? colors.blue[400] : colors.slate[700]}
-      />
+        accessibilityRole="checkbox"
+        accessibilityLabel={item.content}
+        accessibilityState={{ checked: isChecked }}
+        onPress={() => onToggle(item.id)}
+        className={`w-6 h-6 items-center justify-center rounded border ${
+          isChecked ? "bg-blue-800 border-blue-400" : "border-slate-700"
+        }`}
+      >
+        {isChecked && <CheckIcon className="text-blue-200 w-4 h-4" />}
+      </Pressable>
     </Pressable>
   );
 }

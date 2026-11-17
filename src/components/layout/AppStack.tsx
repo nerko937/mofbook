@@ -45,7 +45,12 @@ export default function AppStack({
         headerShadowVisible: false,
         headerLeft: ({ canGoBack }) =>
           canGoBack ? (
-            <Pressable onPress={() => router.back()} className="mr-4">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={() => router.back()}
+              className="mr-4"
+            >
               <ChevronLeftIcon className="text-slate-100 w-8 h-8" />
             </Pressable>
           ) : null,
