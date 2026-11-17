@@ -152,8 +152,12 @@ describe('<TodoDetails />', () => {
     expect(screen.queryByTestId('delete-items-btn-del-checked')).toBe(null);
 
     const checkboxes = screen.getAllByTestId('todo-item-chbox');
+    // check one by pressing checkbox
     await user.press(checkboxes[0]!);
-    await user.press(checkboxes[1]!);
+    // check second by pressing row
+    const rows = screen.getAllByTestId('todo-item-row');
+    await user.press(rows[1]!);
+
     await user.press(screen.getByTestId('delete-items-btn-del-checked'));
     expect(deleteTodoItems).toHaveBeenCalledWith([1, 2]);
   });
@@ -176,11 +180,11 @@ describe('<TodoDetails />', () => {
       screen.getByTestId('delete-todo-btn-modal-opn'),
     );
     await user.press(openDeleteModal);
-    await user.press(screen.getByTestId('confirmation-modal-btn-dismiss'));
+    await user.press(screen.getByTestId('todo-del-conf-btn-dismiss'));
     expect(deleteTodo).not.toHaveBeenCalled();
 
     await user.press(openDeleteModal);
-    await user.press(screen.getByTestId('confirmation-modal-btn-confirm'));
+    await user.press(screen.getByTestId('todo-del-conf-btn-confirm'));
     expect(deleteTodo).toHaveBeenCalledWith(1);
     expect(screen).toHavePathname('/');
   });

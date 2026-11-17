@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Checkbox } from "expo-checkbox";
 import type { TodoGroup, TodoItem } from "@/db/schema";
 import { getGroupBorderLeftClass } from "@/group-colors";
@@ -16,8 +16,10 @@ type TodoItemRowProps = {
 
 function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
   return (
-    <View
+    <Pressable
+      testID="todo-item-row"
       className={`flex-row items-center justify-between p-2 ${!isLast && "border-b border-slate-700"}`}
+      onPress={() => onToggle(item.id)}
     >
       <AppText testID="todo-item-content" className="text-lg">
         {item.content}
@@ -28,7 +30,7 @@ function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
         onValueChange={() => onToggle(item.id)}
         color={isChecked ? colors.blue[400] : colors.slate[700]}
       />
-    </View>
+    </Pressable>
   );
 }
 
