@@ -15,11 +15,11 @@ const HeaderRight = ({
   return selectedCount > 0 ? (
     <Pressable
       testID="delete-items-btn-del-checked"
-      className="flex-row items-center gap-1 py-1.5 pl-1 pr-2 bg-blue-400 rounded"
+      className="flex-row items-center gap-1 p-2 bg-blue-800 border border-blue-400 rounded"
       onPress={onDeleteSelected}
     >
-      <ListXIcon className="text-gray-700 w-5 h-5" />
-      <Text className="text-gray-700">Clear {selectedCount}</Text>
+      <ListXIcon className="text-blue-200 w-5 h-5" />
+      <Text className="text-blue-200">Clear {selectedCount}</Text>
     </Pressable>
   ) : (
     <Pressable testID="delete-todo-btn-modal-opn" onPress={onDeleteTodo}>

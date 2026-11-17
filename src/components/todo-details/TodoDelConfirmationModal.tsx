@@ -33,7 +33,7 @@ export default function TodoDelConfirmationModal({
               <Text className="text-red-200">Yes, Delete</Text>
             </Pressable>
             <Pressable
-              className="rounded border border-slate-500 flex-row justify-center items-center flex-1 gap-2 p-1"
+              className="rounded border border-slate-500 flex-row justify-center items-center flex-1 gap-2 p-2"
               testID="todo-del-conf-btn-dismiss"
               onPress={onDismiss}
             >
