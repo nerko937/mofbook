@@ -48,7 +48,7 @@ export default function GroupPicker({
               accessibilityRole="button"
               accessibilityLabel={`Select group ${group.position}`}
               key={group.id}
-              className={`w-6 h-6 rounded ${getGroupBgClass(group.position)}`}
+              className={`w-6 h-6 rounded ${getGroupBgClass(group.position)} active:opacity-70 transition-opacity duration-500`}
               onPress={() => {
                 onSelectGroup(group);
                 setPaletteOpen(false);
@@ -62,7 +62,7 @@ export default function GroupPicker({
           <Pressable
             testID="group-picker-btn-add"
             accessibilityLabel="Add group"
-            className="w-6 h-6 rounded border border-slate-700 bg-slate-800 items-center"
+            className="w-6 h-6 rounded border border-slate-700 bg-slate-800 items-center active:opacity-70 transition-opacity duration-500"
             accessibilityRole="button"
             accessibilityState={{ disabled: isAddDisabled }}
             disabled={isAddDisabled}
@@ -79,7 +79,7 @@ export default function GroupPicker({
           testID="group-picker-btn-change"
           accessibilityRole="button"
           accessibilityLabel="Change group"
-          className="justify-center rounded border border-slate-700 bg-slate-800 p-2 mr-2"
+          className="justify-center rounded border border-slate-700 bg-slate-800 p-2 mr-2 active:opacity-70 transition-opacity duration-500"
           onPress={() => setPaletteOpen((open) => !open)}
         >
           <View

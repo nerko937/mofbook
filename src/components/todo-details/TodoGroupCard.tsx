@@ -18,7 +18,7 @@ function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
     <Pressable
       testID="todo-item-row"
       accessible={false}
-      className={`flex-row items-center justify-between p-2 ${!isLast && "border-b border-slate-700"}`}
+      className={`flex-row items-center justify-between p-2 ${!isLast && "border-b border-slate-700"} active:opacity-70 transition-opacity duration-500`}
       onPress={() => onToggle(item.id)}
     >
       <AppText testID="todo-item-content" className="text-lg">
@@ -32,7 +32,7 @@ function TodoItemRow({ item, isChecked, isLast, onToggle }: TodoItemRowProps) {
         onPress={() => onToggle(item.id)}
         className={`w-6 h-6 items-center justify-center rounded border ${
           isChecked ? "bg-sky-800 border-sky-400" : "border-slate-600"
-        }`}
+        } active:opacity-70 transition-opacity duration-500`}
       >
         {isChecked && <CheckIcon className="text-sky-200 w-4 h-4" />}
       </Pressable>

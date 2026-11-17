@@ -25,7 +25,7 @@ export default function TodoDelConfirmationModal({
           </AppText>
           <View className="flex flex-row justify-center gap-4 mt-2">
             <Pressable
-              className="rounded border border-red-400 bg-red-800 flex-row justify-center items-center flex-1 gap-2 p-2"
+              className="rounded border border-red-400 bg-red-800 flex-row justify-center items-center flex-1 gap-2 p-2 active:opacity-70 transition-opacity duration-500"
               testID="todo-del-conf-btn-confirm"
               accessibilityRole="button"
               onPress={onConfirmation}
@@ -34,7 +34,7 @@ export default function TodoDelConfirmationModal({
               <Text className="text-red-200">Yes, Delete</Text>
             </Pressable>
             <Pressable
-              className="rounded border border-slate-500 flex-row justify-center items-center flex-1 gap-2 p-2"
+              className="rounded border border-slate-500 flex-row justify-center items-center flex-1 gap-2 p-2 active:opacity-70 transition-opacity duration-500"
               testID="todo-del-conf-btn-dismiss"
               accessibilityRole="button"
               onPress={onDismiss}

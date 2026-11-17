@@ -49,7 +49,7 @@ export default function AppStack({
               accessibilityRole="button"
               accessibilityLabel="Go back"
               onPress={() => router.back()}
-              className="mr-4"
+              className="mr-4 active:opacity-70 transition-opacity duration-500"
             >
               <ChevronLeftIcon className="text-slate-100 w-8 h-8" />
             </Pressable>

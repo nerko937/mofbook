@@ -16,7 +16,7 @@ const HeaderRight = ({
     <Pressable
       testID="delete-items-btn-del-checked"
       accessibilityRole="button"
-      className="flex-row items-center gap-1 p-2 bg-sky-800 border border-sky-400 rounded"
+      className="flex-row items-center gap-1 p-2 bg-sky-800 border border-sky-400 rounded active:opacity-70 transition-opacity duration-500"
       onPress={onDeleteSelected}
     >
       <ListXIcon className="text-sky-200 w-5 h-5" />
@@ -25,7 +25,7 @@ const HeaderRight = ({
   ) : (
     <Pressable
       testID="delete-todo-btn-modal-opn"
-      className="rounded border border-slate-700 bg-slate-800 p-2"
+      className="rounded border border-slate-700 bg-slate-800 p-2 active:opacity-70 transition-opacity duration-500"
       accessibilityRole="button"
       accessibilityLabel="Delete todo"
       onPress={onDeleteTodo}

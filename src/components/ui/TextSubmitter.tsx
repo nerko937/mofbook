@@ -34,7 +34,7 @@ export default function TextSubmitter({
         testID="text-submitter-btn-submit"
         accessibilityRole="button"
         accessibilityLabel="Submit"
-        className="rounded border border-slate-700 bg-slate-800 p-2 ml-2"
+        className="rounded border border-slate-700 bg-slate-800 p-2 ml-2 active:opacity-70 transition-opacity duration-500"
         onPress={internalHandler}
       >
         <ChevronUpIcon className="text-slate-100" />
