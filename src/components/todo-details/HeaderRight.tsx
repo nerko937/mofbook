@@ -25,11 +25,12 @@ const HeaderRight = ({
   ) : (
     <Pressable
       testID="delete-todo-btn-modal-opn"
+      className="rounded border border-slate-700 bg-slate-800 p-2"
       accessibilityRole="button"
       accessibilityLabel="Delete todo"
       onPress={onDeleteTodo}
     >
-      <TrashIcon className="text-slate-400 w-6.5 h-6.5" />
+      <TrashIcon className="text-slate-300 w-6 h-6" />
     </Pressable>
   );
 };
