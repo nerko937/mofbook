@@ -134,11 +134,13 @@ describe("<TodoDetails />", () => {
 
     const rows = screen.getAllByTestId("todo-item-row");
     expect(rowLabels()).toEqual([HEADER, "todo 1", HEADER, "todo 2"]);
-    expect(rows[0]).toHaveProp(
+    const colorBars = screen.getAllByTestId("header-color-bar");
+    expect(colorBars).toHaveLength(2);
+    expect(colorBars[0]).toHaveProp(
       "className",
       expect.stringContaining(getGroupBgClass(0)),
     );
-    expect(rows[2]).toHaveProp(
+    expect(colorBars[1]).toHaveProp(
       "className",
       expect.stringContaining(getGroupBgClass(1)),
     );

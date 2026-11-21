@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { CheckIcon } from "lucide-nativewind";
+import { CheckIcon, GripVerticalIcon } from "lucide-nativewind";
 import { useReorderableDrag } from "react-native-reorderable-list";
 import type { TodoItem } from "@/db/schema";
 import { getGroupBgClass } from "@/group-colors";
@@ -9,6 +9,7 @@ import Card from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
 
 const ROW_SPACING = "px-5 pb-2";
+const ROW_CONTENT = "min-h-12 flex-row items-center justify-between p-2";
 const DRAG_HOLD_MS = 200;
 
 type TodoListRowProps = {
@@ -30,21 +31,38 @@ export default function TodoListRow({
   if (row.kind === "header") {
     return (
       <View className={ROW_SPACING}>
-        <AppPressable
-          testID="todo-item-row"
-          accessibilityRole="checkbox"
-          accessibilityLabel="Group header"
-          accessibilityState={{ checked: isChecked }}
-          className={cn(
-            "h-8 w-full items-center justify-center rounded",
-            getGroupBgClass(row.colorIndex ?? 0),
-          )}
-          onPress={() => onToggleHeader(row.id)}
-          delayLongPress={DRAG_HOLD_MS}
-          onLongPress={drag}
-        >
-          {isChecked && <CheckIcon className="size-5 text-slate-900" />}
-        </AppPressable>
+        <View className="rounded border border-slate-700 bg-slate-800">
+          <AppPressable
+            testID="todo-item-row"
+            accessibilityRole="checkbox"
+            accessibilityLabel="Group header"
+            accessibilityState={{ checked: isChecked }}
+            className={ROW_CONTENT}
+            onPress={() => onToggleHeader(row.id)}
+            delayLongPress={DRAG_HOLD_MS}
+            onLongPress={drag}
+          >
+            <GripVerticalIcon className="text-slate-500" />
+            <View
+              testID="header-color-bar"
+              className={cn(
+                "h-1 w-3/4 rounded",
+                getGroupBgClass(row.colorIndex ?? 0),
+              )}
+            />
+            {/* Purely visual: the whole row is the checkbox */}
+            <View
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+              className={cn(
+                "size-6 items-center justify-center rounded border",
+                isChecked ? "border-sky-400 bg-sky-800" : "border-slate-600",
+              )}
+            >
+              {isChecked && <CheckIcon className="size-4 text-sky-200" />}
+            </View>
+          </AppPressable>
+        </View>
       </View>
     );
   }
@@ -57,7 +75,7 @@ export default function TodoListRow({
           accessibilityRole="checkbox"
           accessibilityLabel={row.content ?? ""}
           accessibilityState={{ checked: isChecked }}
-          className="flex-row items-center justify-between p-2"
+          className={ROW_CONTENT}
           onPress={() => onToggleRow(row.id)}
           delayLongPress={DRAG_HOLD_MS}
           onLongPress={drag}
