@@ -127,6 +127,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
         keyExtractor={(row) => row.id.toString()}
         onReorder={handleReorder}
         extraData={checkedIds}
+        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={<View className="h-2" />}
         renderItem={({ item: row }) => (
           <TodoListRow
