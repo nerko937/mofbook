@@ -14,13 +14,15 @@ const DRAG_HOLD_MS = 200;
 type TodoListRowProps = {
   row: TodoItem;
   checkedIds: Set<number>;
-  onToggle: (id: number) => void;
+  onToggleRow: (id: number) => void;
+  onToggleHeader: (id: number) => void;
 };
 
 export default function TodoListRow({
   row,
   checkedIds,
-  onToggle,
+  onToggleRow,
+  onToggleHeader,
 }: TodoListRowProps) {
   const drag = useReorderableDrag();
   const isChecked = checkedIds.has(row.id);
@@ -37,7 +39,7 @@ export default function TodoListRow({
             "h-8 w-full items-center justify-center rounded",
             getGroupBgClass(row.colorIndex ?? 0),
           )}
-          onPress={() => onToggle(row.id)}
+          onPress={() => onToggleHeader(row.id)}
           delayLongPress={DRAG_HOLD_MS}
           onLongPress={drag}
         >
@@ -56,7 +58,7 @@ export default function TodoListRow({
           accessibilityLabel={row.content ?? ""}
           accessibilityState={{ checked: isChecked }}
           className="flex-row items-center justify-between p-2"
-          onPress={() => onToggle(row.id)}
+          onPress={() => onToggleRow(row.id)}
           delayLongPress={DRAG_HOLD_MS}
           onLongPress={drag}
         >

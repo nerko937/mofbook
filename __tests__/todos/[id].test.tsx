@@ -216,7 +216,12 @@ describe("<TodoDetails />", () => {
         header(1, 0),
         item(2, "todo 1"),
         item(3, "todo 2"),
-        item(4, "todo 3"),
+        header(4, 1),
+        item(5, "todo 3"),
+        item(6, "todo 3"),
+        header(7, 2),
+        item(8, "todo 3"),
+        item(9, "todo 3"),
       ],
       deleteTodoItems,
     });
@@ -226,18 +231,21 @@ describe("<TodoDetails />", () => {
 
     expect(screen.queryByTestId("delete-items-btn-del-checked")).toBe(null);
 
-    // rows: header, todo 1, todo 2, todo 3
     const rows = screen.getAllByTestId("todo-item-row");
-    await user.press(rows[1]!);
-    await user.press(rows[2]!);
     await user.press(rows[0]!);
     expect(rows[0]).toBeChecked();
     expect(rows[1]).toBeChecked();
     expect(rows[2]).toBeChecked();
     expect(rows[3]).not.toBeChecked();
+    await user.press(rows[4]!);
+    expect(rows[4]).toBeChecked();
+    expect(rows[5]).not.toBeChecked();
+    await user.press(rows[6]!);
+    expect(rows[7]).toBeChecked();
+    expect(rows[8]).toBeChecked();
 
     await user.press(screen.getByTestId("delete-items-btn-del-checked"));
-    expect(deleteTodoItems).toHaveBeenCalledWith([2, 3, 1]);
+    expect(deleteTodoItems).toHaveBeenCalledWith([1, 2, 3, 5, 7, 8, 9]);
   });
 
   test("delete todo", async () => {

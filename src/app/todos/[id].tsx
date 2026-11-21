@@ -2,7 +2,7 @@ import { ActivityIndicator, Keyboard, View, type FlatList } from "react-native";
 import colors from "tailwindcss/colors";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { SeparatorHorizontalIcon } from "lucide-nativewind";
+import { MinusIcon } from "lucide-nativewind";
 import type { TodoItem } from "@/db/schema";
 import { useTodoItems, useTodo } from "@/hooks/todos";
 import AppText from "@/components/ui/AppText";
@@ -70,13 +70,34 @@ function TodoDetails({ todoId }: { todoId: number }) {
     });
   }, [checkedIds, deleteTodoItems, navigation]);
 
-  const toggleItem = (id: number) => {
+  const toggleRow = (id: number) => {
     setCheckedIds((prev) => {
       const result = new Set(prev);
-      if (prev.has(id)) {
-        result.delete(id);
-      } else {
-        result.add(id);
+      if (prev.has(id)) result.delete(id);
+      else result.add(id);
+      return result;
+    });
+  };
+
+  // A header's group is the header itself plus every row below it up to the
+  // next header (or the end of the list). The whole group follows the
+  // header's new state.
+  const toggleHeader = (id: number) => {
+    const headerIndex = fetchedItems.findIndex((row) => row.id === id);
+    if (headerIndex === -1) return;
+
+    const groupIds: number[] = [];
+    for (const row of fetchedItems.slice(headerIndex)) {
+      if (groupIds.length > 0 && row.kind === "header") break;
+      groupIds.push(row.id);
+    }
+
+    setCheckedIds((prev) => {
+      const result = new Set(prev);
+      const shouldCheck = !prev.has(id);
+      for (const groupId of groupIds) {
+        if (shouldCheck) result.add(groupId);
+        else result.delete(groupId);
       }
       return result;
     });
@@ -140,7 +161,8 @@ function TodoDetails({ todoId }: { todoId: number }) {
             <TodoListRow
               row={row}
               checkedIds={checkedIds}
-              onToggle={toggleItem}
+              onToggleRow={toggleRow}
+              onToggleHeader={toggleHeader}
             />
           )}
           initialNumToRender={15}
