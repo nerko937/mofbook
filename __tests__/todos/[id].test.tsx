@@ -160,7 +160,6 @@ describe("<TodoDetails />", () => {
     await dropRow({ from: 1, to: 3 });
 
     expect(moveTodoItem).toHaveBeenCalledWith(2, 4);
-    expect(rowLabels()).toEqual([HEADER, HEADER, "todo 2", "todo 1"]);
   });
 
   test("moving a header", async () => {
@@ -180,16 +179,6 @@ describe("<TodoDetails />", () => {
     await dropRow({ from: 2, to: 0 });
 
     expect(moveTodoItem).toHaveBeenCalledWith(3, 1);
-    expect(rowLabels()).toEqual([HEADER, HEADER, "todo 1", "todo 2"]);
-    const rows = screen.getAllByTestId("todo-item-row");
-    expect(rows[0]).toHaveProp(
-      "className",
-      expect.stringContaining(getGroupBgClass(1)),
-    );
-    expect(rows[1]).toHaveProp(
-      "className",
-      expect.stringContaining(getGroupBgClass(0)),
-    );
   });
 
   test("dropping a row where it was does nothing", async () => {

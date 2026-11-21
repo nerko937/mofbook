@@ -15,7 +15,6 @@ import TodoDelConfirmationModal from "@/components/todo-details/TodoDelConfirmat
 import { parseId } from "@/utils/parse-id";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ReorderableList, {
-  reorderItems,
   type ReorderableListReorderEvent,
 } from "react-native-reorderable-list";
 
@@ -86,13 +85,6 @@ function TodoDetails({ todoId }: { todoId: number }) {
     void ensureFirstHeader(todoId);
   }, [todoId, ensureFirstHeader]);
 
-  const [rows, setRows] = useState(fetchedItems);
-  const [prevFetchedItems, setPrevFetchedItems] = useState(fetchedItems);
-  if (fetchedItems !== prevFetchedItems) {
-    setPrevFetchedItems(fetchedItems);
-    setRows(fetchedItems);
-  }
-
   const listRef = useRef<FlatList<TodoItem>>(null);
   const scrollToEndOnNextResize = useRef(false);
   const prevRowCount = useRef(fetchedItems.length);
@@ -113,10 +105,9 @@ function TodoDetails({ todoId }: { todoId: number }) {
 
   const handleReorder = ({ from, to }: ReorderableListReorderEvent) => {
     if (from === to) return;
-    const item = rows[from];
-    const target = rows[to];
+    const item = fetchedItems[from];
+    const target = fetchedItems[to];
     if (!item || !target) return;
-    setRows(reorderItems(rows, from, to));
     void moveTodoItem(item.id, target.id);
   };
 
@@ -129,7 +120,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ReorderableList
           ref={listRef}
-          data={rows}
+          data={fetchedItems}
           onContentSizeChange={() => {
             if (!scrollToEndOnNextResize.current) return;
             scrollToEndOnNextResize.current = false;
