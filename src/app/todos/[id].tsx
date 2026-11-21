@@ -163,7 +163,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
             className={cn(SURFACE_CLASSES, "ml-2 justify-center p-2")}
             onPress={() => addTodoHeader(todoId)}
           >
-            <SeparatorHorizontalIcon className="text-slate-100" />
+            <MinusIcon className="text-slate-100" />
           </AppPressable>
         </View>
       </View>
