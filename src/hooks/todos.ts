@@ -1,21 +1,21 @@
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import type { TodoGroup } from "@/db/schema";
+import type { TodoItem } from "@/db/schema";
 import {
   addTodo,
-  addTodoGroup,
+  addTodoHeader,
+  ensureFirstHeader,
   addTodoItem,
-  getAllGroupsQuery,
-  getTodoGroupsQuery,
+  moveTodoItem,
+  getAllHeadersQuery,
   getTodoItemsQuery,
   getTodosQuery,
   getTodo,
   deleteTodoItems,
   deleteTodo,
-  ensureFirstGroup,
 } from "@/db/todos.repository";
 
 const NO_TODOS: never[] = [];
-const NO_GROUPS: never[] = [];
+const NO_HEADERS: never[] = [];
 const NO_ITEMS: never[] = [];
 
 export function useTodo() {
@@ -27,29 +27,19 @@ export function useTodo() {
 
 export function useTodos() {
   const { data } = useLiveQuery(getTodosQuery(), []);
-  const { data: groups } = useLiveQuery(getAllGroupsQuery(), []);
+  const { data: headers } = useLiveQuery(getAllHeadersQuery(), []);
 
-  const groupsByTodoId = new Map<number, TodoGroup[]>();
-  for (const group of groups ?? NO_GROUPS) {
-    const todoGroups = groupsByTodoId.get(group.todoId);
-    if (todoGroups) todoGroups.push(group);
-    else groupsByTodoId.set(group.todoId, [group]);
+  const headersByTodoId = new Map<number, TodoItem[]>();
+  for (const header of headers ?? NO_HEADERS) {
+    const todoHeaders = headersByTodoId.get(header.todoId);
+    if (todoHeaders) todoHeaders.push(header);
+    else headersByTodoId.set(header.todoId, [header]);
   }
 
   return {
     fetchedTodos: data ?? NO_TODOS,
-    groupsByTodoId,
+    headersByTodoId,
     addTodo,
-  };
-}
-
-export function useTodoGroups(todoId: number) {
-  const { data } = useLiveQuery(getTodoGroupsQuery(todoId), [todoId]);
-
-  return {
-    fetchedGroups: data ?? NO_GROUPS,
-    addTodoGroup,
-    ensureFirstGroup,
   };
 }
 
@@ -59,6 +49,9 @@ export function useTodoItems(todoId: number) {
   return {
     fetchedItems: data ?? NO_ITEMS,
     addTodoItem,
+    addTodoHeader,
+    ensureFirstHeader,
+    moveTodoItem,
     deleteTodoItems,
   };
 }

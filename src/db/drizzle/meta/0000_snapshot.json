@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "5ffc03cb-adcf-44bc-839b-92652c990e15",
+  "id": "61fc1ea1-027e-4328-b97d-eb4e81ce2bb0",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "todo_groups": {
-      "name": "todo_groups",
+    "todo_items": {
+      "name": "todo_items",
       "columns": {
         "id": {
           "name": "id",
@@ -21,61 +21,9 @@
           "notNull": true,
           "autoincrement": false
         },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "color_index": {
-          "name": "color_index",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "todo_groups_todo_id_position_uk": {
-          "name": "todo_groups_todo_id_position_uk",
-          "columns": ["todo_id", "position"],
-          "isUnique": true
-        },
-        "todo_groups_todo_id_color_index_uk": {
-          "name": "todo_groups_todo_id_color_index_uk",
-          "columns": ["todo_id", "color_index"],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "todo_groups_todo_id_todos_id_fk": {
-          "name": "todo_groups_todo_id_todos_id_fk",
-          "tableFrom": "todo_groups",
-          "tableTo": "todos",
-          "columnsFrom": ["todo_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "todo_items": {
-      "name": "todo_items",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "group_id": {
-          "name": "group_id",
-          "type": "integer",
+        "kind": {
+          "name": "kind",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -84,7 +32,14 @@
           "name": "content",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "color_index": {
+          "name": "color_index",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "position": {
@@ -96,26 +51,38 @@
         }
       },
       "indexes": {
-        "todo_items_group_id_position_uk": {
-          "name": "todo_items_group_id_position_uk",
-          "columns": ["group_id", "position"],
-          "isUnique": true
+        "todo_items_todo_id_position_idx": {
+          "name": "todo_items_todo_id_position_idx",
+          "columns": [
+            "todo_id",
+            "position"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
-        "todo_items_group_id_todo_groups_id_fk": {
-          "name": "todo_items_group_id_todo_groups_id_fk",
+        "todo_items_todo_id_todos_id_fk": {
+          "name": "todo_items_todo_id_todos_id_fk",
           "tableFrom": "todo_items",
-          "tableTo": "todo_groups",
-          "columnsFrom": ["group_id"],
-          "columnsTo": ["id"],
+          "tableTo": "todos",
+          "columnsFrom": [
+            "todo_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "todo_items_kind_fields_ck": {
+          "name": "todo_items_kind_fields_ck",
+          "value": "(\"todo_items\".\"kind\" = 'item' AND \"todo_items\".\"content\" IS NOT NULL AND \"todo_items\".\"color_index\" IS NULL)\n        OR (\"todo_items\".\"kind\" = 'header' AND \"todo_items\".\"color_index\" IS NOT NULL)"
+        }
+      }
     },
     "todos": {
       "name": "todos",

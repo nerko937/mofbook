@@ -1,17 +1,23 @@
-import { FlatList, View } from "react-native";
+import { Keyboard, View, type FlatList } from "react-native";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
-import { useState, useEffect, useLayoutEffect } from "react";
-import type { TodoGroup } from "@/db/schema";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { SeparatorHorizontalIcon } from "lucide-nativewind";
+import type { TodoItem } from "@/db/schema";
 import { useTodoItems, useTodo } from "@/hooks/todos";
 import AppText from "@/components/ui/AppText";
 import TextSubmitter from "@/components/ui/TextSubmitter";
-import TodoGroupCard, {
-  type TodoItemsGroup,
-} from "@/components/todo-details/TodoGroupCard";
-import GroupPicker from "@/components/todo-details/GroupPicker";
+import AppPressable from "@/components/ui/AppPressable";
+import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { cn } from "@/utils/cn";
+import TodoListRow from "@/components/todo-details/TodoListRow";
 import HeaderRight from "@/components/todo-details/HeaderRight";
 import TodoDelConfirmationModal from "@/components/todo-details/TodoDelConfirmationModal";
 import { parseId } from "@/utils/parse-id";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import ReorderableList, {
+  reorderItems,
+  type ReorderableListReorderEvent,
+} from "react-native-reorderable-list";
 
 export default function TodoDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,9 +33,15 @@ export default function TodoDetailsScreen() {
 function TodoDetails({ todoId }: { todoId: number }) {
   const navigation = useNavigation();
   const { getTodo, deleteTodo } = useTodo();
-  const { fetchedItems, addTodoItem, deleteTodoItems } = useTodoItems(todoId);
+  const {
+    fetchedItems,
+    addTodoItem,
+    addTodoHeader,
+    ensureFirstHeader,
+    moveTodoItem,
+    deleteTodoItems,
+  } = useTodoItems(todoId);
 
-  const [selectedGroup, setSelectedGroup] = useState<TodoGroup | undefined>();
   const [checkedIds, setCheckedIds] = useState<Set<number>>(() => new Set());
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [todoName, setTodoName] = useState<string>("");
@@ -70,54 +82,92 @@ function TodoDetails({ todoId }: { todoId: number }) {
     });
   };
 
-  const groups = new Map<number, TodoItemsGroup>();
-  for (const { item, group } of fetchedItems) {
-    let entry = groups.get(group.id);
-    if (!entry) {
-      entry = { group, items: [] };
-      groups.set(group.id, entry);
-    }
-    entry.items.push(item);
+  useEffect(() => {
+    void ensureFirstHeader(todoId);
+  }, [todoId, ensureFirstHeader]);
+
+  const [rows, setRows] = useState(fetchedItems);
+  const [prevFetchedItems, setPrevFetchedItems] = useState(fetchedItems);
+  if (fetchedItems !== prevFetchedItems) {
+    setPrevFetchedItems(fetchedItems);
+    setRows(fetchedItems);
   }
-  const groupedItems = [...groups.values()];
+
+  const listRef = useRef<FlatList<TodoItem>>(null);
+  const scrollToEndOnNextResize = useRef(false);
+  const prevRowCount = useRef(fetchedItems.length);
+
+  useEffect(() => {
+    if (fetchedItems.length > prevRowCount.current) {
+      scrollToEndOnNextResize.current = true;
+    }
+    prevRowCount.current = fetchedItems.length;
+  }, [fetchedItems.length]);
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener("keyboardDidShow", () =>
+      listRef.current?.scrollToEnd({ animated: true }),
+    );
+    return () => subscription.remove();
+  }, []);
+
+  const handleReorder = ({ from, to }: ReorderableListReorderEvent) => {
+    if (from === to) return;
+    const item = rows[from];
+    const target = rows[to];
+    if (!item || !target) return;
+    setRows(reorderItems(rows, from, to));
+    void moveTodoItem(item.id, target.id);
+  };
 
   const handleAddItem = async (text: string) => {
-    if (!selectedGroup) return;
-
-    await addTodoItem({
-      content: text,
-      groupId: selectedGroup.id,
-    });
+    await addTodoItem({ todoId, content: text });
   };
 
   return (
     <View className="flex-1">
-      <FlatList
-        className="flex-1"
-        contentContainerClassName="px-5 pt-2"
-        data={groupedItems}
-        keyExtractor={(entry) => entry.group.id.toString()}
-        renderItem={({ item: { group, items } }: { item: TodoItemsGroup }) => (
-          <TodoGroupCard
-            group={group}
-            items={items}
-            checkedIds={checkedIds}
-            onToggle={toggleItem}
-          />
-        )}
-        extraData={checkedIds}
-      />
-
-      <GroupPicker
-        todoId={todoId}
-        selectedGroup={selectedGroup}
-        onSelectGroup={setSelectedGroup}
-      >
-        <TextSubmitter
-          externalHandler={handleAddItem}
-          placeholder="Add an item..."
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ReorderableList
+          ref={listRef}
+          data={rows}
+          onContentSizeChange={() => {
+            if (!scrollToEndOnNextResize.current) return;
+            scrollToEndOnNextResize.current = false;
+            listRef.current?.scrollToEnd({ animated: true });
+          }}
+          keyExtractor={(row) => row.id.toString()}
+          onReorder={handleReorder}
+          extraData={checkedIds}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8 }}
+          renderItem={({ item: row }) => (
+            <TodoListRow
+              row={row}
+              checkedIds={checkedIds}
+              onToggle={toggleItem}
+            />
+          )}
         />
-      </GroupPicker>
+      </GestureHandlerRootView>
+
+      <View className="border-t border-slate-700 px-5 pt-2">
+        <View className="flex-row">
+          <View className="flex-1">
+            <TextSubmitter
+              externalHandler={handleAddItem}
+              placeholder="Add an item..."
+            />
+          </View>
+          <AppPressable
+            testID="add-header-btn"
+            accessibilityRole="button"
+            accessibilityLabel="Add header"
+            className={cn(SURFACE_CLASSES, "ml-2 justify-center p-2")}
+            onPress={() => addTodoHeader(todoId)}
+          >
+            <SeparatorHorizontalIcon className="text-slate-100" />
+          </AppPressable>
+        </View>
+      </View>
 
       <TodoDelConfirmationModal
         visible={deleteModalOpen}

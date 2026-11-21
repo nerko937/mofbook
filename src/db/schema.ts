@@ -1,4 +1,10 @@
-import { sqliteTable, text, integer, unique } from "drizzle-orm/sqlite-core";
+import {
+  sqliteTable,
+  text,
+  integer,
+  index,
+  check,
+} from "drizzle-orm/sqlite-core";
 import { sql, relations } from "drizzle-orm";
 
 export const todos = sqliteTable("todos", {
@@ -11,49 +17,37 @@ export const todos = sqliteTable("todos", {
 export type Todo = typeof todos.$inferSelect;
 export type NewTodo = typeof todos.$inferInsert;
 
-export const todoGroups = sqliteTable(
-  "todo_groups",
+/**
+ * One flat, ordered list per todo. A row is either a regular item (`content`)
+ * or a coloured header (`colorIndex`) that visually groups the items below it.
+ */
+export const todoItems = sqliteTable(
+  "todo_items",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     todoId: integer("todo_id")
       .references(() => todos.id, { onDelete: "cascade" })
       .notNull(),
+    kind: text("kind", { enum: ["item", "header"] }).notNull(),
+    content: text("content"),
+    colorIndex: integer("color_index"),
     position: integer("position").notNull(),
-    colorIndex: integer("color_index").notNull(),
   },
   (t) => [
-    unique("todo_groups_todo_id_position_uk").on(t.todoId, t.position),
-    unique("todo_groups_todo_id_color_index_uk").on(t.todoId, t.colorIndex),
+    index("todo_items_todo_id_position_idx").on(t.todoId, t.position),
+    check(
+      "todo_items_kind_fields_ck",
+      sql`(${t.kind} = 'item' AND ${t.content} IS NOT NULL AND ${t.colorIndex} IS NULL)
+        OR (${t.kind} = 'header' AND ${t.colorIndex} IS NOT NULL)`,
+    ),
   ],
-);
-export type TodoGroup = typeof todoGroups.$inferSelect;
-export type NewTodoGroup = typeof todoGroups.$inferInsert;
-
-export const todoItems = sqliteTable(
-  "todo_items",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    groupId: integer("group_id")
-      .references(() => todoGroups.id, { onDelete: "cascade" })
-      .notNull(),
-    content: text("content").notNull(),
-    position: integer("position").notNull(),
-  },
-  (t) => [unique("todo_items_group_id_position_uk").on(t.groupId, t.position)],
 );
 export type TodoItem = typeof todoItems.$inferSelect;
 export type NewTodoItem = typeof todoItems.$inferInsert;
 
 export const todoRelations = relations(todos, ({ many }) => ({
-  groups: many(todoGroups),
-}));
-export const todoGroupRelations = relations(todoGroups, ({ one, many }) => ({
-  todo: one(todos, { fields: [todoGroups.todoId], references: [todos.id] }),
   items: many(todoItems),
 }));
 export const todoItemRelations = relations(todoItems, ({ one }) => ({
-  group: one(todoGroups, {
-    fields: [todoItems.groupId],
-    references: [todoGroups.id],
-  }),
+  todo: one(todos, { fields: [todoItems.todoId], references: [todos.id] }),
 }));

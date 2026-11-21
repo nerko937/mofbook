@@ -1,38 +1,34 @@
 import { screen, waitFor } from "expo-router/testing-library";
-import { useTodoGroups, useTodoItems, useTodo, useTodos } from "@/hooks/todos";
+import { useTodoItems, useTodo, useTodos } from "@/hooks/todos";
 import { renderApp, setupUser } from "./helpers/router";
 
 jest.mock("@/hooks/todos", () => ({
   useTodos: jest.fn(),
   useTodo: jest.fn(),
-  useTodoGroups: jest.fn(),
   useTodoItems: jest.fn(),
 }));
 
 const mockUseTodos = jest.mocked(useTodos);
 const mockUseTodo = jest.mocked(useTodo);
-const mockUseTodoGroups = jest.mocked(useTodoGroups);
 const mockUseTodoItems = jest.mocked(useTodoItems);
 
 describe("<Index />", () => {
   beforeEach(() => {
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
-      groupsByTodoId: new Map(),
+      headersByTodoId: new Map(),
       addTodo: jest.fn(),
     });
     mockUseTodo.mockReturnValue({
       getTodo: jest.fn(),
       deleteTodo: jest.fn(),
     });
-    mockUseTodoGroups.mockReturnValue({
-      fetchedGroups: [],
-      addTodoGroup: jest.fn(),
-      ensureFirstGroup: jest.fn(),
-    });
     mockUseTodoItems.mockReturnValue({
       fetchedItems: [],
       addTodoItem: jest.fn(),
+      addTodoHeader: jest.fn(),
+      ensureFirstHeader: jest.fn(),
+      moveTodoItem: jest.fn(),
       deleteTodoItems: jest.fn(),
     });
   });
@@ -41,7 +37,7 @@ describe("<Index />", () => {
     const addTodo = jest.fn();
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
-      groupsByTodoId: new Map(),
+      headersByTodoId: new Map(),
       addTodo,
     });
 
@@ -59,12 +55,12 @@ describe("<Index />", () => {
     const todo = { id: 42, name: "new todo", createdAt: "2026-01-01" };
     mockUseTodos.mockReturnValue({
       fetchedTodos: [todo],
-      groupsByTodoId: new Map([
+      headersByTodoId: new Map([
         [
           42,
           [
-            { id: 1, todoId: 42, position: 1, colorIndex: 0 },
-            { id: 2, todoId: 42, position: 2, colorIndex: 1 },
+            { id: 1, todoId: 42, kind: "header", content: null, position: 1, colorIndex: 0 },
+            { id: 2, todoId: 42, kind: "header", content: null, position: 2, colorIndex: 1 },
           ],
         ],
       ]),

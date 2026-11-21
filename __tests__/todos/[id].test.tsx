@@ -1,30 +1,73 @@
 import { screen, waitFor } from "expo-router/testing-library";
-import { useTodoGroups, useTodoItems, useTodo, useTodos } from "@/hooks/todos";
+import { act } from "@testing-library/react-native";
+import { getReorderableListProps } from "../helpers/reorderable-list-mock";
+import { useTodoItems, useTodo, useTodos } from "@/hooks/todos";
 import { renderApp, setupUser } from "../helpers/router";
 import {
-  getGroupBorderLeftClass,
+  getGroupBgClass,
   MAX_GROUPS,
   pickRandomColorIndex,
 } from "@/group-colors";
+import type { TodoItem } from "@/db/schema";
 
 jest.mock("@/hooks/todos", () => ({
   useTodos: jest.fn(),
   useTodo: jest.fn(),
-  useTodoGroups: jest.fn(),
   useTodoItems: jest.fn(),
 }));
 
 const mockUseTodo = jest.mocked(useTodo);
 const mockUseTodos = jest.mocked(useTodos);
-const mockUseTodoGroups = jest.mocked(useTodoGroups);
 const mockUseTodoItems = jest.mocked(useTodoItems);
+
+const item = (id: number, content: string): TodoItem => ({
+  id,
+  todoId: 1,
+  kind: "item",
+  content,
+  colorIndex: null,
+  position: id,
+});
+const header = (id: number, colorIndex: number): TodoItem => ({
+  id,
+  todoId: 1,
+  kind: "header",
+  content: null,
+  colorIndex,
+  position: id,
+});
+
+const HEADER = "Group header";
+
+const rowLabels = () =>
+  screen
+    .getAllByTestId("todo-item-row")
+    .map((row) => row.props.accessibilityLabel);
+
+/** Fires what the list does when a drag ends (the list itself is mocked). */
+const dropRow = (event: { from: number; to: number }) =>
+  act(async () => {
+    getReorderableListProps().onReorder(event);
+  });
+
+function mockItems(overrides: Partial<ReturnType<typeof useTodoItems>> = {}) {
+  mockUseTodoItems.mockReturnValue({
+    fetchedItems: [],
+    addTodoItem: jest.fn(),
+    addTodoHeader: jest.fn(),
+    ensureFirstHeader: jest.fn(),
+    moveTodoItem: jest.fn(),
+    deleteTodoItems: jest.fn(),
+    ...overrides,
+  });
+}
 
 describe("<TodoDetails />", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseTodos.mockReturnValue({
       fetchedTodos: [],
-      groupsByTodoId: new Map(),
+      headersByTodoId: new Map(),
       addTodo: jest.fn(),
     });
     mockUseTodo.mockReturnValue({
@@ -35,28 +78,12 @@ describe("<TodoDetails />", () => {
       }),
       deleteTodo: jest.fn(),
     });
-    mockUseTodoGroups.mockReturnValue({
-      fetchedGroups: [
-        { id: 1, todoId: 1, position: 1, colorIndex: 0 },
-        { id: 2, todoId: 1, position: 2, colorIndex: 1 },
-      ],
-      addTodoGroup: jest.fn(),
-      ensureFirstGroup: jest.fn(),
-    });
-    mockUseTodoItems.mockReturnValue({
-      fetchedItems: [],
-      addTodoItem: jest.fn(),
-      deleteTodoItems: jest.fn(),
-    });
+    mockItems();
   });
 
   test("adding todo items", async () => {
     const addTodoItem = jest.fn();
-    mockUseTodoItems.mockReturnValue({
-      fetchedItems: [],
-      addTodoItem,
-      deleteTodoItems: jest.fn(),
-    });
+    mockItems({ addTodoItem });
 
     const user = setupUser();
     await renderApp("/todos/1");
@@ -66,84 +93,117 @@ describe("<TodoDetails />", () => {
     await user.press(screen.getByTestId("text-submitter-btn-submit"));
 
     expect(addTodoItem).toHaveBeenCalledWith({
-      groupId: 2,
+      todoId: 1,
       content: "todo 1",
-    });
-
-    await user.press(screen.getByTestId("group-picker-btn-change"));
-    await user.press(screen.getAllByTestId("group-picker-btn-select")[0]!);
-
-    await user.type(screen.getByTestId("text-submitter-input"), "todo 2");
-    await user.press(screen.getByTestId("text-submitter-btn-submit"));
-
-    expect(addTodoItem).toHaveBeenCalledWith({
-      groupId: 1,
-      content: "todo 2",
     });
   });
 
-  test("renders todo items with groups from the hook", async () => {
-    mockUseTodoItems.mockReturnValue({
-      fetchedItems: [
-        {
-          item: { id: 1, groupId: 1, content: "todo 1", position: 1 },
-          group: { id: 1, todoId: 1, position: 1, colorIndex: 0 },
-        },
-        {
-          item: { id: 2, groupId: 2, content: "todo 2", position: 2 },
-          group: { id: 2, todoId: 1, position: 2, colorIndex: 1 },
-        },
-      ],
-      addTodoItem: jest.fn(),
-      deleteTodoItems: jest.fn(),
-    });
+  test("ensures the first header exists when entering a todo", async () => {
+    const ensureFirstHeader = jest.fn();
+    mockItems({ ensureFirstHeader });
 
     await renderApp("/todos/1");
 
-    const contents = screen.getAllByTestId("todo-item-content");
-    expect(contents).toHaveLength(2);
-    expect(contents[0]).toHaveTextContent("todo 1");
-    expect(contents[1]).toHaveTextContent("todo 2");
-
-    const cards = screen.getAllByTestId("todo-group-card");
-    expect(cards).toHaveLength(2);
-    expect(cards[0]).toHaveProp(
-      "className",
-      expect.stringContaining(getGroupBorderLeftClass(0)),
-    );
-    expect(cards[1]).toHaveProp(
-      "className",
-      expect.stringContaining(getGroupBorderLeftClass(1)),
-    );
-
-    const checkboxes = screen.getAllByTestId("todo-item-row");
-    expect(checkboxes).toHaveLength(2);
-    expect(checkboxes[0]).not.toBeChecked();
-    expect(checkboxes[1]).not.toBeChecked();
+    expect(ensureFirstHeader).toHaveBeenCalledWith(1);
   });
 
-  test("adding new group", async () => {
-    const addTodoGroup = jest.fn();
-    mockUseTodoGroups.mockReturnValue({
-      fetchedGroups: [{ id: 1, todoId: 1, position: 1, colorIndex: 0 }],
-      addTodoGroup: addTodoGroup,
-      ensureFirstGroup: jest.fn(),
-    });
+  test("adding a header", async () => {
+    const addTodoHeader = jest.fn();
+    mockItems({ addTodoHeader });
 
     const user = setupUser();
     await renderApp("/todos/1");
+    await user.press(screen.getByTestId("add-header-btn"));
 
-    await user.press(screen.getByTestId("group-picker-btn-change"));
-    await user.press(screen.getByTestId("group-picker-btn-add"));
-    expect(addTodoGroup).toHaveBeenCalledWith({
-      todoId: 1,
-      position: 2,
-      colorIndex: expect.any(Number),
+    expect(addTodoHeader).toHaveBeenCalledWith(1);
+  });
+
+  test("renders headers and items in order", async () => {
+    mockItems({
+      fetchedItems: [
+        header(1, 0),
+        item(2, "todo 1"),
+        header(3, 1),
+        item(4, "todo 2"),
+      ],
     });
-    const { colorIndex } = addTodoGroup.mock.calls[0][0];
-    expect(colorIndex).not.toBe(0);
-    expect(colorIndex).toBeGreaterThanOrEqual(0);
-    expect(colorIndex).toBeLessThan(MAX_GROUPS);
+
+    await renderApp("/todos/1");
+
+    const rows = screen.getAllByTestId("todo-item-row");
+    expect(rowLabels()).toEqual([HEADER, "todo 1", HEADER, "todo 2"]);
+    expect(rows[0]).toHaveProp(
+      "className",
+      expect.stringContaining(getGroupBgClass(0)),
+    );
+    expect(rows[2]).toHaveProp(
+      "className",
+      expect.stringContaining(getGroupBgClass(1)),
+    );
+    for (const row of rows) expect(row).not.toBeChecked();
+  });
+
+  test("moving an item", async () => {
+    const moveTodoItem = jest.fn();
+    mockItems({
+      fetchedItems: [
+        header(1, 0),
+        item(2, "todo 1"),
+        header(3, 1),
+        item(4, "todo 2"),
+      ],
+      moveTodoItem,
+    });
+    await renderApp("/todos/1");
+
+    // drag "todo 1" below "todo 2", into the second group
+    await dropRow({ from: 1, to: 3 });
+
+    expect(moveTodoItem).toHaveBeenCalledWith(2, 4);
+    expect(rowLabels()).toEqual([HEADER, HEADER, "todo 2", "todo 1"]);
+  });
+
+  test("moving a header", async () => {
+    const moveTodoItem = jest.fn();
+    mockItems({
+      fetchedItems: [
+        header(1, 0),
+        item(2, "todo 1"),
+        header(3, 1),
+        item(4, "todo 2"),
+      ],
+      moveTodoItem,
+    });
+    await renderApp("/todos/1");
+
+    // drag the second header to the top
+    await dropRow({ from: 2, to: 0 });
+
+    expect(moveTodoItem).toHaveBeenCalledWith(3, 1);
+    expect(rowLabels()).toEqual([HEADER, HEADER, "todo 1", "todo 2"]);
+    const rows = screen.getAllByTestId("todo-item-row");
+    expect(rows[0]).toHaveProp(
+      "className",
+      expect.stringContaining(getGroupBgClass(1)),
+    );
+    expect(rows[1]).toHaveProp(
+      "className",
+      expect.stringContaining(getGroupBgClass(0)),
+    );
+  });
+
+  test("dropping a row where it was does nothing", async () => {
+    const moveTodoItem = jest.fn();
+    mockItems({
+      fetchedItems: [header(1, 0), item(2, "todo 1")],
+      moveTodoItem,
+    });
+    await renderApp("/todos/1");
+
+    await dropRow({ from: 1, to: 1 });
+
+    expect(moveTodoItem).not.toHaveBeenCalled();
+    expect(rowLabels()).toEqual([HEADER, "todo 1"]);
   });
 
   test("picks a random free color index, never a taken one", () => {
@@ -158,38 +218,16 @@ describe("<TodoDetails />", () => {
     jest.restoreAllMocks();
   });
 
-  test("ensures the first group exists when entering a todo", async () => {
-    const ensureFirstGroup = jest.fn();
-    mockUseTodoGroups.mockReturnValue({
-      fetchedGroups: [],
-      addTodoGroup: jest.fn(),
-      ensureFirstGroup,
-    });
-
-    await renderApp("/todos/1");
-
-    expect(ensureFirstGroup).toHaveBeenCalledWith(1);
-  });
-
-  test("deleting todo items", async () => {
+  test("deleting items and headers", async () => {
     const deleteTodoItems = jest.fn();
-    mockUseTodoItems.mockReturnValue({
+    mockItems({
       fetchedItems: [
-        {
-          item: { id: 1, groupId: 1, content: "todo 1", position: 1 },
-          group: { id: 1, todoId: 1, position: 1, colorIndex: 0 },
-        },
-        {
-          item: { id: 2, groupId: 2, content: "todo 2", position: 2 },
-          group: { id: 2, todoId: 1, position: 2, colorIndex: 1 },
-        },
-        {
-          item: { id: 3, groupId: 3, content: "todo 3", position: 3 },
-          group: { id: 3, todoId: 1, position: 3, colorIndex: 2 },
-        },
+        header(1, 0),
+        item(2, "todo 1"),
+        item(3, "todo 2"),
+        item(4, "todo 3"),
       ],
-      addTodoItem: jest.fn(),
-      deleteTodoItems: deleteTodoItems,
+      deleteTodoItems,
     });
 
     const user = setupUser();
@@ -197,15 +235,18 @@ describe("<TodoDetails />", () => {
 
     expect(screen.queryByTestId("delete-items-btn-del-checked")).toBe(null);
 
+    // rows: header, todo 1, todo 2, todo 3
     const rows = screen.getAllByTestId("todo-item-row");
-    await user.press(rows[0]!);
     await user.press(rows[1]!);
+    await user.press(rows[2]!);
+    await user.press(rows[0]!);
     expect(rows[0]).toBeChecked();
     expect(rows[1]).toBeChecked();
-    expect(rows[2]).not.toBeChecked();
+    expect(rows[2]).toBeChecked();
+    expect(rows[3]).not.toBeChecked();
 
     await user.press(screen.getByTestId("delete-items-btn-del-checked"));
-    expect(deleteTodoItems).toHaveBeenCalledWith([1, 2]);
+    expect(deleteTodoItems).toHaveBeenCalledWith([2, 3, 1]);
   });
 
   test("delete todo", async () => {

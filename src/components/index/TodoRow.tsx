@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { Link } from "expo-router";
-import type { Todo, TodoGroup } from "@/db/schema";
+import type { Todo, TodoItem } from "@/db/schema";
 import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
@@ -8,23 +8,23 @@ import { getGroupBgClass } from "@/group-colors";
 import { cn } from "@/utils/cn";
 import { ChevronRightIcon } from "lucide-nativewind";
 
-type TodoRowProps = { todo: Todo; groups: TodoGroup[] };
+type TodoRowProps = { todo: Todo; headers: TodoItem[] };
 
-export default function TodoRow({ todo, groups }: TodoRowProps) {
-  const groupCircles = groups.length > 0 && (
+export default function TodoRow({ todo, headers }: TodoRowProps) {
+  const groupCircles = headers.length > 0 && (
     <View
       testID="group-circles"
-      accessibilityLabel={`${groups.length} ${groups.length === 1 ? "group" : "groups"}`}
+      accessibilityLabel={`${headers.length} ${headers.length === 1 ? "group" : "groups"}`}
       className="flex-row items-center"
     >
-      {groups.map((group, index) => (
+      {headers.map((header, index) => (
         <View
-          key={group.id}
+          key={header.id}
           testID="group-circle"
           className={cn(
             "size-4 rounded-full border border-slate-800",
             index > 0 && "-ml-1.5",
-            getGroupBgClass(group.colorIndex),
+            getGroupBgClass(header.colorIndex ?? 0),
           )}
         />
       ))}
