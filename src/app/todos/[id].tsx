@@ -144,6 +144,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
             />
           )}
           initialNumToRender={15}
+          autoscrollSpeedScale={4}
         />
       )}
 
