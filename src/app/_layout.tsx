@@ -45,7 +45,7 @@ export default function RootLayout() {
     <GestureHandlerRootView className="flex-1">
       <AppStack>
         <AppStack.Screen name="index" options={{ title: "Todos" }} />
-        <AppStack.Screen name="todos/[id]" />
+        <AppStack.Screen name="todos/[id]" options={{ title: "" }} />
       </AppStack>
     </GestureHandlerRootView>
   );

@@ -26,8 +26,11 @@ export function useTodo() {
 }
 
 export function useTodos() {
-  const { data } = useLiveQuery(getTodosQuery(), []);
-  const { data: headers } = useLiveQuery(getAllHeadersQuery(), []);
+  const { data, updatedAt: todosUpdatedAt } = useLiveQuery(getTodosQuery(), []);
+  const { data: headers, updatedAt: headersUpdatedAt } = useLiveQuery(
+    getAllHeadersQuery(),
+    [],
+  );
 
   const headersByTodoId = new Map<number, TodoItem[]>();
   for (const header of headers ?? NO_HEADERS) {
@@ -40,14 +43,16 @@ export function useTodos() {
     fetchedTodos: data ?? NO_TODOS,
     headersByTodoId,
     addTodo,
+    isLoading: todosUpdatedAt === undefined || headersUpdatedAt === undefined,
   };
 }
 
 export function useTodoItems(todoId: number) {
-  const { data } = useLiveQuery(getTodoItemsQuery(todoId), [todoId]);
+  const { data, updatedAt } = useLiveQuery(getTodoItemsQuery(todoId), [todoId]);
 
   return {
     fetchedItems: data ?? NO_ITEMS,
+    isLoading: updatedAt === undefined,
     addTodoItem,
     addTodoHeader,
     ensureFirstHeader,

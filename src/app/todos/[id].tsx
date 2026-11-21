@@ -1,4 +1,5 @@
-import { Keyboard, View, type FlatList } from "react-native";
+import { ActivityIndicator, Keyboard, View, type FlatList } from "react-native";
+import colors from "tailwindcss/colors";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { SeparatorHorizontalIcon } from "lucide-nativewind";
@@ -33,6 +34,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
   const { getTodo, deleteTodo } = useTodo();
   const {
     fetchedItems,
+    isLoading,
     addTodoItem,
     addTodoHeader,
     ensureFirstHeader,
@@ -116,27 +118,34 @@ function TodoDetails({ todoId }: { todoId: number }) {
 
   return (
     <View className="flex-1">
-      <ReorderableList
-        ref={listRef}
-        data={fetchedItems}
-        onContentSizeChange={() => {
-          if (!scrollToEndOnNextResize.current) return;
-          scrollToEndOnNextResize.current = false;
-          listRef.current?.scrollToEnd({ animated: true });
-        }}
-        keyExtractor={(row) => row.id.toString()}
-        onReorder={handleReorder}
-        extraData={checkedIds}
-        keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={<View className="h-2" />}
-        renderItem={({ item: row }) => (
-          <TodoListRow
-            row={row}
-            checkedIds={checkedIds}
-            onToggle={toggleItem}
-          />
-        )}
-      />
+      {isLoading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color={colors.slate[600]} />
+        </View>
+      ) : (
+        <ReorderableList
+          ref={listRef}
+          data={fetchedItems}
+          onContentSizeChange={() => {
+            if (!scrollToEndOnNextResize.current) return;
+            scrollToEndOnNextResize.current = false;
+            listRef.current?.scrollToEnd({ animated: true });
+          }}
+          keyExtractor={(row) => row.id.toString()}
+          onReorder={handleReorder}
+          extraData={checkedIds}
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={<View className="h-2" />}
+          renderItem={({ item: row }) => (
+            <TodoListRow
+              row={row}
+              checkedIds={checkedIds}
+              onToggle={toggleItem}
+            />
+          )}
+          initialNumToRender={15}
+        />
+      )}
 
       <View className="border-t border-slate-700 px-5 pt-2">
         <View className="flex-row">

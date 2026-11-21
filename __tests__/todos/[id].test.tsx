@@ -53,6 +53,7 @@ const dropRow = (event: { from: number; to: number }) =>
 function mockItems(overrides: Partial<ReturnType<typeof useTodoItems>> = {}) {
   mockUseTodoItems.mockReturnValue({
     fetchedItems: [],
+    isLoading: false,
     addTodoItem: jest.fn(),
     addTodoHeader: jest.fn(),
     ensureFirstHeader: jest.fn(),
@@ -69,6 +70,7 @@ describe("<TodoDetails />", () => {
       fetchedTodos: [],
       headersByTodoId: new Map(),
       addTodo: jest.fn(),
+      isLoading: false,
     });
     mockUseTodo.mockReturnValue({
       getTodo: jest.fn().mockResolvedValue({
@@ -98,7 +100,7 @@ describe("<TodoDetails />", () => {
     });
   });
 
-  test("ensures the first header exists when entering a todo", async () => {
+  test("ensures the first header exists when there are no items", async () => {
     const ensureFirstHeader = jest.fn();
     mockItems({ ensureFirstHeader });
 

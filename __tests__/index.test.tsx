@@ -18,6 +18,7 @@ describe("<Index />", () => {
       fetchedTodos: [],
       headersByTodoId: new Map(),
       addTodo: jest.fn(),
+      isLoading: false,
     });
     mockUseTodo.mockReturnValue({
       getTodo: jest.fn(),
@@ -25,6 +26,7 @@ describe("<Index />", () => {
     });
     mockUseTodoItems.mockReturnValue({
       fetchedItems: [],
+      isLoading: false,
       addTodoItem: jest.fn(),
       addTodoHeader: jest.fn(),
       ensureFirstHeader: jest.fn(),
@@ -39,6 +41,7 @@ describe("<Index />", () => {
       fetchedTodos: [],
       headersByTodoId: new Map(),
       addTodo,
+      isLoading: false,
     });
 
     const user = setupUser();
@@ -59,12 +62,27 @@ describe("<Index />", () => {
         [
           42,
           [
-            { id: 1, todoId: 42, kind: "header", content: null, position: 1, colorIndex: 0 },
-            { id: 2, todoId: 42, kind: "header", content: null, position: 2, colorIndex: 1 },
+            {
+              id: 1,
+              todoId: 42,
+              kind: "header",
+              content: null,
+              position: 1,
+              colorIndex: 0,
+            },
+            {
+              id: 2,
+              todoId: 42,
+              kind: "header",
+              content: null,
+              position: 2,
+              colorIndex: 1,
+            },
           ],
         ],
       ]),
       addTodo: jest.fn(),
+      isLoading: false,
     });
     mockUseTodo.mockReturnValue({
       getTodo: jest.fn().mockResolvedValue(todo),
