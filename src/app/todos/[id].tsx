@@ -13,7 +13,6 @@ import TodoListRow from "@/components/todo-details/TodoListRow";
 import HeaderRight from "@/components/todo-details/HeaderRight";
 import TodoDelConfirmationModal from "@/components/todo-details/TodoDelConfirmationModal";
 import { parseId } from "@/utils/parse-id";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ReorderableList, {
   type ReorderableListReorderEvent,
 } from "react-native-reorderable-list";
@@ -117,28 +116,26 @@ function TodoDetails({ todoId }: { todoId: number }) {
 
   return (
     <View className="flex-1">
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <ReorderableList
-          ref={listRef}
-          data={fetchedItems}
-          onContentSizeChange={() => {
-            if (!scrollToEndOnNextResize.current) return;
-            scrollToEndOnNextResize.current = false;
-            listRef.current?.scrollToEnd({ animated: true });
-          }}
-          keyExtractor={(row) => row.id.toString()}
-          onReorder={handleReorder}
-          extraData={checkedIds}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8 }}
-          renderItem={({ item: row }) => (
-            <TodoListRow
-              row={row}
-              checkedIds={checkedIds}
-              onToggle={toggleItem}
-            />
-          )}
-        />
-      </GestureHandlerRootView>
+      <ReorderableList
+        ref={listRef}
+        data={fetchedItems}
+        onContentSizeChange={() => {
+          if (!scrollToEndOnNextResize.current) return;
+          scrollToEndOnNextResize.current = false;
+          listRef.current?.scrollToEnd({ animated: true });
+        }}
+        keyExtractor={(row) => row.id.toString()}
+        onReorder={handleReorder}
+        extraData={checkedIds}
+        ListHeaderComponent={<View className="h-2" />}
+        renderItem={({ item: row }) => (
+          <TodoListRow
+            row={row}
+            checkedIds={checkedIds}
+            onToggle={toggleItem}
+          />
+        )}
+      />
 
       <View className="border-t border-slate-700 px-5 pt-2">
         <View className="flex-row">

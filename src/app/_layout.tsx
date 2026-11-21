@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import colors from "tailwindcss/colors";
 import { View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "../db/drizzle/migrations";
 import { db } from "@/db/client";
@@ -41,9 +42,11 @@ export default function RootLayout() {
   }
 
   return (
-    <AppStack>
-      <AppStack.Screen name="index" options={{ title: "Todos" }} />
-      <AppStack.Screen name="todos/[id]" />
-    </AppStack>
+    <GestureHandlerRootView className="flex-1">
+      <AppStack>
+        <AppStack.Screen name="index" options={{ title: "Todos" }} />
+        <AppStack.Screen name="todos/[id]" />
+      </AppStack>
+    </GestureHandlerRootView>
   );
 }

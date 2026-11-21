@@ -8,7 +8,7 @@ import AppPressable from "@/components/ui/AppPressable";
 import Card from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
 
-const ROW_GAP = "pb-2";
+const ROW_SPACING = "px-5 pb-2";
 const DRAG_HOLD_MS = 200;
 
 type TodoListRowProps = {
@@ -27,7 +27,7 @@ export default function TodoListRow({
 
   if (row.kind === "header") {
     return (
-      <View className={ROW_GAP}>
+      <View className={ROW_SPACING}>
         <AppPressable
           testID="todo-item-row"
           accessibilityRole="checkbox"
@@ -48,7 +48,7 @@ export default function TodoListRow({
   }
 
   return (
-    <View className={ROW_GAP}>
+    <View className={ROW_SPACING}>
       <Card>
         <AppPressable
           testID="todo-item-row"
