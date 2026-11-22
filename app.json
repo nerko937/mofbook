@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.marcinfudala.mofbook"
     },
     "web": {
       "output": "static",
@@ -25,15 +26,17 @@
     },
     "plugins": [
       "expo-router",
-      [   
+      [
         "expo-navigation-bar",
-        { "enforceContrast": false }
+        {
+          "enforceContrast": false
+        }
       ],
       [
         "expo-splash-screen",
         {
           "backgroundColor": "#90a0c0",
-          "image": "./assets/images/splash.png",
+          "image": "./assets/images/splash-icon.png",
           "imageWidth": 200
         }
       ],
@@ -46,6 +49,19 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "expo-navigation-bar": {
+        "enforceContrast": false
+      },
+      "eas": {
+        "projectId": "84702690-74b6-4d38-a7d7-452e76962adb"
+      }
     }
   }
 }
