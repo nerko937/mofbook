@@ -55,11 +55,13 @@ export default function TodoListRow({
               importantForAccessibility="no-hide-descendants"
               accessibilityElementsHidden
               className={cn(
-                "size-6 items-center justify-center rounded border",
-                isChecked ? "border-sky-400 bg-sky-800" : "border-slate-600",
+                "size-6 items-center justify-center rounded",
+                isChecked ? "bg-sky-500" : "border border-slate-600",
               )}
             >
-              {isChecked && <CheckIcon className="size-4 text-sky-200" />}
+              {isChecked && (
+                <CheckIcon className="size-5 text-slate-100" strokeWidth={4} />
+              )}
             </View>
           </AppPressable>
         </View>
@@ -88,11 +90,13 @@ export default function TodoListRow({
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden
             className={cn(
-              "size-6 items-center justify-center rounded border",
-              isChecked ? "border-sky-400 bg-sky-800" : "border-slate-600",
+              "size-6 items-center justify-center rounded",
+              isChecked ? "bg-sky-500" : "border border-slate-600",
             )}
           >
-            {isChecked && <CheckIcon className="size-4 text-sky-200" />}
+            {isChecked && (
+              <CheckIcon className="size-5 text-slate-100" strokeWidth={4} />
+            )}
           </View>
         </AppPressable>
       </Card>

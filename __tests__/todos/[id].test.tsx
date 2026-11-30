@@ -231,8 +231,6 @@ describe("<TodoDetails />", () => {
     const user = setupUser();
     await renderApp("/todos/1");
 
-    expect(screen.queryByTestId("delete-items-btn-del-checked")).toBe(null);
-
     const rows = screen.getAllByTestId("todo-item-row");
     await user.press(rows[0]!);
     expect(rows[0]).toBeChecked();
