@@ -22,7 +22,7 @@ const HeaderRight = ({
       className="flex-row items-center gap-1 rounded border border-sky-400 bg-sky-800 p-2"
       onPress={onDeleteSelected}
     >
-      <ListXIcon className="size-5 text-sky-200" />
+      <ListXIcon className="text-sky-200" />
       <Text className="text-sky-200">Clear {selectedCount}</Text>
     </AppPressable>
   ) : (
@@ -33,7 +33,7 @@ const HeaderRight = ({
       accessibilityLabel="Delete todo"
       onPress={onDeleteTodo}
     >
-      <TrashIcon className="size-6 text-slate-300" />
+      <TrashIcon className="text-slate-300" />
     </AppPressable>
   );
 };

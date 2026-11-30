@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { KeyboardAvoidingView, View } from "react-native";
+import { SURFACE_CLASSES } from "@/components/ui/Card";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -8,6 +9,7 @@ import { Stack, useRouter } from "expo-router";
 import { ChevronLeftIcon } from "lucide-nativewind";
 import colors from "tailwindcss/colors";
 import AppPressable from "@/components/ui/AppPressable";
+import { cn } from "@/utils/cn";
 
 type StackProps = ComponentProps<typeof Stack>;
 
@@ -50,9 +52,9 @@ export default function AppStack({
               accessibilityRole="button"
               accessibilityLabel="Go back"
               onPress={() => router.back()}
-              className="mr-4"
+              className={cn(SURFACE_CLASSES, "mr-4 p-2")}
             >
-              <ChevronLeftIcon className="size-8 text-slate-100" />
+              <ChevronLeftIcon className="text-slate-100" />
             </AppPressable>
           ) : null,
         headerTintColor: colors.slate[100],
