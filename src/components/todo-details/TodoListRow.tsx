@@ -31,7 +31,7 @@ export default function TodoListRow({
   if (row.kind === "header") {
     return (
       <View className={ROW_SPACING}>
-        <View className="rounded border border-slate-700 bg-slate-800">
+        <View className="rounded-xl border border-slate-700 bg-slate-800">
           <AppPressable
             testID="todo-item-row"
             accessibilityRole="checkbox"
@@ -46,7 +46,7 @@ export default function TodoListRow({
             <View
               testID="header-color-bar"
               className={cn(
-                "h-1 w-3/4 rounded",
+                "h-1 w-3/4 rounded-xl",
                 getGroupBgClass(row.colorIndex ?? 0),
               )}
             />
@@ -55,7 +55,7 @@ export default function TodoListRow({
               importantForAccessibility="no-hide-descendants"
               accessibilityElementsHidden
               className={cn(
-                "size-6 items-center justify-center rounded",
+                "size-6 items-center justify-center rounded-lg",
                 isChecked ? "bg-sky-500" : "border border-slate-600",
               )}
             >
@@ -90,7 +90,7 @@ export default function TodoListRow({
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden
             className={cn(
-              "size-6 items-center justify-center rounded",
+              "size-6 items-center justify-center rounded-lg",
               isChecked ? "bg-sky-500" : "border border-slate-600",
             )}
           >

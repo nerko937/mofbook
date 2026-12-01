@@ -43,7 +43,7 @@ const HeaderRight = ({
           accessibilityRole="button"
           accessibilityState={{ disabled: !hasSelection }}
           disabled={!hasSelection}
-          className={cn("rounded border bg-slate-800 p-2", clearStyles.button)}
+          className={cn("rounded-xl border bg-slate-800 p-2", clearStyles.button)}
           onPress={onDeleteSelected}
         >
           <BroomIcon className={clearStyles.icon} />
