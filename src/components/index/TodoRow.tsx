@@ -8,16 +8,23 @@ import { getGroupBgClass } from "@/group-colors";
 import { cn } from "@/utils/cn";
 import { ChevronRightIcon } from "lucide-nativewind";
 
+const MAX_VISIBLE_CIRCLES = 3;
+const MAX_OVERFLOW_COUNT = 9;
+
 type TodoRowProps = { todo: Todo; headers: TodoItem[] };
 
 export default function TodoRow({ todo, headers }: TodoRowProps) {
+  const visibleHeaders = headers.slice(0, MAX_VISIBLE_CIRCLES);
+  const overflow = Math.min(
+    headers.length - MAX_VISIBLE_CIRCLES,
+    MAX_OVERFLOW_COUNT,
+  );
   const groupCircles = headers.length > 0 && (
     <View
-      testID="group-circles"
       accessibilityLabel={`${headers.length} ${headers.length === 1 ? "group" : "groups"}`}
       className="flex-row items-center"
     >
-      {headers.map((header, index) => (
+      {visibleHeaders.map((header, index) => (
         <View
           key={header.id}
           testID="group-circle"
@@ -28,6 +35,13 @@ export default function TodoRow({ todo, headers }: TodoRowProps) {
           )}
         />
       ))}
+      {overflow > 0 && (
+        <View className="-ml-1.5 h-4 min-w-4 items-center justify-center rounded-full border border-slate-800 bg-slate-600 px-0.5">
+          <AppText className="text-[10px] font-bold leading-[12px] text-slate-100">
+            +{overflow}
+          </AppText>
+        </View>
+      )}
     </View>
   );
 
