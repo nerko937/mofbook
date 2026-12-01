@@ -67,7 +67,7 @@ export default function TodoListRow({
             <View
               testID="header-color-bar"
               className={cn(
-                "h-1 w-3/4 rounded-xl",
+                "h-1.5 w-3/4 rounded-xl",
                 getGroupBgClass(row.colorIndex ?? 0),
               )}
             />
