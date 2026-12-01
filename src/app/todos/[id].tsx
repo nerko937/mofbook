@@ -170,24 +170,22 @@ function TodoDetails({ todoId }: { todoId: number }) {
         />
       )}
 
-      <View className="border-t border-slate-700 px-5 pt-2">
-        <View className="flex-row">
-          <View className="flex-1">
-            <TextSubmitter
-              externalHandler={handleAddItem}
-              placeholder="Add an item..."
-            />
-          </View>
-          <AppPressable
-            testID="add-header-btn"
-            accessibilityRole="button"
-            accessibilityLabel="Add header"
-            className={cn(SURFACE_CLASSES, "ml-2 justify-center p-2")}
-            onPress={() => addTodoHeader(todoId)}
-          >
-            <MinusIcon className="text-slate-100" />
-          </AppPressable>
+      <View className="border-t border-slate-700 flex-row px-5 pt-2">
+        <View className="flex-1">
+          <TextSubmitter
+            externalHandler={handleAddItem}
+            placeholder="Add an item..."
+          />
         </View>
+        <AppPressable
+          testID="add-header-btn"
+          accessibilityRole="button"
+          accessibilityLabel="Add header"
+          className={cn(SURFACE_CLASSES, "ml-2 justify-center p-2")}
+          onPress={() => addTodoHeader(todoId)}
+        >
+          <MinusIcon className="text-slate-100" />
+        </AppPressable>
       </View>
 
       <TodoDelConfirmationModal
