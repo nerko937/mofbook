@@ -170,7 +170,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
         />
       )}
 
-      <View className="border-t border-slate-700 flex-row px-5 pt-2">
+      <View className="flex-row border-t border-slate-700 px-5 pt-2">
         <View className="flex-1">
           <TextSubmitter
             externalHandler={handleAddItem}

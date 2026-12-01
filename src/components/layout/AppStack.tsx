@@ -1,10 +1,7 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { KeyboardAvoidingView, View } from "react-native";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useRouter } from "expo-router";
 import { ChevronLeftIcon } from "lucide-nativewind";
 import colors from "tailwindcss/colors";
@@ -21,9 +18,19 @@ function ScreenContainer({ children }: { children: ReactNode }) {
       behavior="padding"
       keyboardVerticalOffset={-insets.bottom + 8}
     >
-      <SafeAreaView className="flex-1" edges={["bottom", "left", "right"]}>
+      {/* Plain View with padding from the (synchronous) insets hook: the native
+          SafeAreaView reports zero insets on its first layout pass, which made
+          the bottom submitter jump up after the screen mounted. */}
+      <View
+        className="flex-1"
+        style={{
+          paddingBottom: insets.bottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
+      >
         {children}
-      </SafeAreaView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
