@@ -20,7 +20,7 @@ const SelectionBadge = ({ count }: { count: number }) => (
     pointerEvents="none"
     className="absolute right-0 top-0 min-w-5 items-center justify-center rounded-full bg-sky-500 px-1"
   >
-    <Text className="text-sm font-bold text-white">{count}</Text>
+    <Text className="text-sm font-bold text-slate-100">{count}</Text>
   </View>
 );
 
