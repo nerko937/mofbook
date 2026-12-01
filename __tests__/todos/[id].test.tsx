@@ -1,5 +1,5 @@
 import { screen, waitFor } from "expo-router/testing-library";
-import { act } from "@testing-library/react-native";
+import { act, fireEvent } from "@testing-library/react-native";
 import { getReorderableListProps } from "../helpers/reorderable-list-mock";
 import { useTodoItems, useTodo, useTodos } from "@/hooks/todos";
 import { renderApp, setupUser } from "../helpers/router";
@@ -231,16 +231,18 @@ describe("<TodoDetails />", () => {
     const user = setupUser();
     await renderApp("/todos/1");
 
+    // Rows use a short long-press delay for dragging, which user.press()'s
+    // simulated 130ms hold would trigger, so fire the tap directly.
     const rows = screen.getAllByTestId("todo-item-row");
-    await user.press(rows[0]!);
+    await fireEvent.press(rows[0]!);
     expect(rows[0]).toBeChecked();
     expect(rows[1]).toBeChecked();
     expect(rows[2]).toBeChecked();
     expect(rows[3]).not.toBeChecked();
-    await user.press(rows[4]!);
+    await fireEvent.press(rows[4]!);
     expect(rows[4]).toBeChecked();
     expect(rows[5]).not.toBeChecked();
-    await user.press(rows[6]!);
+    await fireEvent.press(rows[6]!);
     expect(rows[7]).toBeChecked();
     expect(rows[8]).toBeChecked();
 
