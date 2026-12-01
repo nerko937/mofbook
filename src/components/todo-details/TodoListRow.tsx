@@ -12,6 +12,27 @@ const ROW_SPACING = "px-5 pb-2";
 const ROW_CONTENT = "min-h-12 flex-row items-center justify-between p-2";
 const DRAG_HOLD_MS = 200;
 
+const CHECKBOX_STYLES = {
+  checked: "bg-sky-500",
+  unchecked: "border border-slate-600",
+} as const;
+
+/** Purely visual: the whole row is the checkbox. */
+const CheckboxIndicator = ({ isChecked }: { isChecked: boolean }) => (
+  <View
+    importantForAccessibility="no-hide-descendants"
+    accessibilityElementsHidden
+    className={cn(
+      "size-6 items-center justify-center rounded-lg",
+      CHECKBOX_STYLES[isChecked ? "checked" : "unchecked"],
+    )}
+  >
+    {isChecked && (
+      <CheckIcon className="size-5 text-slate-100" strokeWidth={4} />
+    )}
+  </View>
+);
+
 type TodoListRowProps = {
   row: TodoItem;
   checkedIds: Set<number>;
@@ -50,19 +71,7 @@ export default function TodoListRow({
                 getGroupBgClass(row.colorIndex ?? 0),
               )}
             />
-            {/* Purely visual: the whole row is the checkbox */}
-            <View
-              importantForAccessibility="no-hide-descendants"
-              accessibilityElementsHidden
-              className={cn(
-                "size-6 items-center justify-center rounded-lg",
-                isChecked ? "bg-sky-500" : "border border-slate-600",
-              )}
-            >
-              {isChecked && (
-                <CheckIcon className="size-5 text-slate-100" strokeWidth={4} />
-              )}
-            </View>
+            <CheckboxIndicator isChecked={isChecked} />
           </AppPressable>
         </View>
       </View>
@@ -85,19 +94,7 @@ export default function TodoListRow({
           <AppText testID="todo-item-content" className="mr-2 flex-1 text-lg">
             {row.content}
           </AppText>
-          {/* Purely visual: the whole row is the checkbox */}
-          <View
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-            className={cn(
-              "size-6 items-center justify-center rounded-lg",
-              isChecked ? "bg-sky-500" : "border border-slate-600",
-            )}
-          >
-            {isChecked && (
-              <CheckIcon className="size-5 text-slate-100" strokeWidth={4} />
-            )}
-          </View>
+          <CheckboxIndicator isChecked={isChecked} />
         </AppPressable>
       </Card>
     </View>
