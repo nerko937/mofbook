@@ -10,7 +10,7 @@ import { cn } from "@/utils/cn";
 
 const ROW_SPACING = "px-5 pb-2";
 const ROW_CONTENT = "min-h-12 flex-row items-center justify-between px-4";
-const DRAG_HOLD_MS = 200;
+const DRAG_HOLD_MS = 100;
 
 const CHECKBOX_STYLES = {
   checked: "bg-sky-500",
