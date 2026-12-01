@@ -9,7 +9,7 @@ import Card from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
 
 const ROW_SPACING = "px-5 pb-2";
-const ROW_CONTENT = "min-h-12 flex-row items-center justify-between p-2";
+const ROW_CONTENT = "min-h-12 flex-row items-center justify-between px-4";
 const DRAG_HOLD_MS = 200;
 
 const CHECKBOX_STYLES = {
@@ -63,7 +63,9 @@ export default function TodoListRow({
             delayLongPress={DRAG_HOLD_MS}
             onLongPress={drag}
           >
-            <GripVerticalIcon className="text-slate-500" />
+            {/* The glyph has ~8px of built-in inset; cancel it so the dots
+                line up with the text and checkbox edges. */}
+            <GripVerticalIcon className="-ml-2 text-slate-500" />
             <View
               testID="header-color-bar"
               className={cn(
