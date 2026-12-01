@@ -184,7 +184,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
           className={cn(SURFACE_CLASSES, "ml-2 justify-center p-2")}
           onPress={() => addTodoHeader(todoId)}
         >
-          <MinusIcon className="text-slate-100" />
+          <MinusIcon className="text-amber-400" />
         </AppPressable>
       </View>
 

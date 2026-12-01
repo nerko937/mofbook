@@ -40,10 +40,10 @@ export default function TextSubmitter({
         testID="text-submitter-btn-submit"
         accessibilityRole="button"
         accessibilityLabel="Submit"
-        className={cn(SURFACE_CLASSES, "ml-2 p-2")}
+        className="ml-2 rounded-xl border border-sky-400 bg-slate-800 p-2"
         onPress={internalHandler}
       >
-        <ChevronUpIcon className="text-slate-100" />
+        <ChevronUpIcon className="text-sky-400" />
       </AppPressable>
     </View>
   );
