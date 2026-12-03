@@ -1,9 +1,15 @@
-import { type ComponentProps, type ReactNode } from "react";
-import { KeyboardAvoidingView, View } from "react-native";
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { KeyboardAvoidingView, Modal, View } from "react-native";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Stack, useRouter } from "expo-router";
-import { ChevronLeftIcon } from "lucide-nativewind";
+import { Link, Stack, usePathname, useRouter } from "expo-router";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MenuIcon,
+  SquareCheckBigIcon,
+  XIcon,
+} from "lucide-nativewind";
 import AppPressable from "@/components/ui/AppPressable";
 import { cn } from "@/utils/cn";
 import AppText from "../ui/AppText";
@@ -35,12 +41,72 @@ function ScreenContainer({ children }: { children: ReactNode }) {
   );
 }
 
+const NAV_CARD_STYLES = {
+  current: {
+    card: "border-sky-300/50 bg-sky-300/20",
+    iconView: "bg-slate-800/70",
+    chevron: "text-slate-500",
+  },
+  available: {
+    card: "border-slate-700 bg-slate-700/30",
+    iconView: "bg-slate-700",
+    chevron: "text-slate-300",
+  },
+} as const;
+
+interface NavCardProps {
+  text: string;
+  pathname: "/"; // Add | "/something" etc. later
+  icon: ReactNode;
+}
+
+function NavCard({ text, pathname, icon }: NavCardProps) {
+  const actualPathname = usePathname();
+  const isCurrent = pathname === actualPathname;
+  const navCardStyles = NAV_CARD_STYLES[isCurrent ? "current" : "available"];
+  return (
+    <Link
+      href={pathname}
+      prefetch={!isCurrent}
+      onPress={(e) => {
+        if (isCurrent) {
+          e.preventDefault();
+        }
+      }}
+      asChild
+    >
+      <AppPressable
+        accessibilityRole="link"
+        accessibilityLabel="TodosNav"
+        accessibilityState={{ disabled: isCurrent }}
+        disabled={isCurrent}
+        onPress={() => {}}
+      >
+        <View
+          className={cn(
+            "mb-3 flex-row items-center rounded-xl border bg-sky-300/20 p-3",
+            navCardStyles.card,
+          )}
+        >
+          <View className={cn("mr-3 rounded-xl p-2", navCardStyles.iconView)}>
+            {icon}
+          </View>
+          <AppText className="text-xl font-bold">{text}</AppText>
+          <ChevronRightIcon className={cn("ml-auto", navCardStyles.chevron)} />
+        </View>
+      </AppPressable>
+    </Link>
+  );
+}
+
 export default function AppStack({
   screenOptions,
   screenLayout,
   ...props
 }: StackProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [menuModalOpen, setMenuModalOpen] = useState(false);
 
   return (
     <Stack
@@ -63,7 +129,50 @@ export default function AppStack({
             >
               <ChevronLeftIcon className="text-slate-100" />
             </AppPressable>
-          ) : null,
+          ) : (
+            <>
+              <AppPressable
+                accessibilityRole="button"
+                accessibilityLabel="Menu"
+                onPress={() => setMenuModalOpen(true)}
+                className={cn(SURFACE_CLASSES, "mr-4 p-2")}
+              >
+                <MenuIcon className="text-slate-100" />
+              </AppPressable>
+              <Modal
+                animationType="fade"
+                transparent={true}
+                visible={menuModalOpen}
+                onRequestClose={() => setMenuModalOpen(false)}
+              >
+                <View className="flex-1 flex-row bg-slate-950/80">
+                  <View
+                    className="h-full w-3/4 border-r border-slate-600 bg-slate-800 px-4"
+                    style={{ paddingTop: insets.top }}
+                  >
+                    <View className="mb-3 flex-row justify-between border-b border-slate-600 py-3">
+                      <AppText className="text-4xl font-bold">
+                        Navigation
+                      </AppText>
+                      <AppPressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Close menu"
+                        onPress={() => setMenuModalOpen(false)}
+                        className="rounded-xl border border-slate-600 bg-slate-700 p-2"
+                      >
+                        <XIcon className="text-slate-100" />
+                      </AppPressable>
+                    </View>
+                    <NavCard
+                      text="Todos"
+                      pathname="/"
+                      icon={<SquareCheckBigIcon className="text-sky-400" />}
+                    />
+                  </View>
+                </View>
+              </Modal>
+            </>
+          ),
         headerTitle: ({ children }) => (
           <AppText className="text-4xl font-bold">{children}</AppText>
         ),

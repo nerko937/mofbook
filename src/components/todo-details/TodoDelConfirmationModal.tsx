@@ -18,7 +18,12 @@ export default function TodoDelConfirmationModal({
   onDismiss,
 }: TodoDelConfirmationModalProps) {
   return (
-    <Modal transparent={true} visible={visible} onRequestClose={onDismiss}>
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={onDismiss}
+    >
       <View className="flex-1 justify-center bg-slate-950/80">
         <Card className="m-8 px-7 py-8">
           <AppText className="text-center text-4xl font-bold">{`Delete "${todoName}"?`}</AppText>
