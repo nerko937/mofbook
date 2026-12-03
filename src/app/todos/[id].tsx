@@ -51,7 +51,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
       const todo = await getTodo(todoId);
       if (!todo) throw new Error("Todo not exist.");
       setTodoName(todo.name);
-      navigation.setOptions({ headerTitle: todo.name });
+      navigation.setOptions({ title: todo.name });
     })();
   }, [todoId, getTodo, navigation]);
 

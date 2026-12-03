@@ -4,9 +4,9 @@ import { SURFACE_CLASSES } from "@/components/ui/Card";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useRouter } from "expo-router";
 import { ChevronLeftIcon } from "lucide-nativewind";
-import colors from "tailwindcss/colors";
 import AppPressable from "@/components/ui/AppPressable";
 import { cn } from "@/utils/cn";
+import AppText from "../ui/AppText";
 
 type StackProps = ComponentProps<typeof Stack>;
 
@@ -64,8 +64,9 @@ export default function AppStack({
               <ChevronLeftIcon className="text-slate-100" />
             </AppPressable>
           ) : null,
-        headerTintColor: colors.slate[100],
-        headerTitleAlign: "left",
+        headerTitle: ({ children }) => (
+          <AppText className="text-4xl font-bold">{children}</AppText>
+        ),
         // Let callers override or extend the defaults
         ...(typeof screenOptions === "function"
           ? screenOptions(args)
