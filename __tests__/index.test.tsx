@@ -91,7 +91,9 @@ describe("<Index />", () => {
 
     const user = setupUser();
     await renderApp("/");
-    expect(screen.getByTestId("todo-row")).toHaveTextContent("new todo");
+    expect(screen.getByTestId("todo-row")).toHaveTextContent(
+      "new todo2 sections",
+    );
     expect(screen.getAllByTestId("group-circle")).toHaveLength(2);
 
     await user.press(screen.getByTestId("todo-row"));
