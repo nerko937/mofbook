@@ -46,6 +46,7 @@ export default function RootLayout() {
       <AppStack>
         <AppStack.Screen name="index" options={{ title: "Todos" }} />
         <AppStack.Screen name="todos/[id]" options={{ title: "" }} />
+        <AppStack.Screen name="reminders" options={{ title: "Reminders" }} />
       </AppStack>
     </GestureHandlerRootView>
   );

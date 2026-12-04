@@ -4,6 +4,7 @@ import { SURFACE_CLASSES } from "@/components/ui/Card";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link, Stack, usePathname, useRouter } from "expo-router";
 import {
+  BellRingIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   MenuIcon,
@@ -45,7 +46,7 @@ const NAV_CARD_STYLES = {
   current: {
     card: "border-sky-300/50 bg-sky-300/20",
     iconView: "bg-slate-800/70",
-    chevron: "text-slate-500",
+    chevron: "text-slate-600",
   },
   available: {
     card: "border-slate-700 bg-slate-700/30",
@@ -56,22 +57,24 @@ const NAV_CARD_STYLES = {
 
 interface NavCardProps {
   text: string;
-  pathname: "/"; // Add | "/something" etc. later
+  pathname: "/" | "/reminders";
   icon: ReactNode;
+  onNavigate: () => void;
 }
 
-function NavCard({ text, pathname, icon }: NavCardProps) {
+function NavCard({ text, pathname, icon, onNavigate }: NavCardProps) {
   const actualPathname = usePathname();
   const isCurrent = pathname === actualPathname;
   const navCardStyles = NAV_CARD_STYLES[isCurrent ? "current" : "available"];
   return (
     <Link
       href={pathname}
-      prefetch={!isCurrent}
+      replace
       onPress={(e) => {
         if (isCurrent) {
           e.preventDefault();
         }
+        onNavigate();
       }}
       asChild
     >
@@ -166,7 +169,14 @@ export default function AppStack({
                     <NavCard
                       text="Todos"
                       pathname="/"
+                      onNavigate={() => setMenuModalOpen(false)}
                       icon={<SquareCheckBigIcon className="text-sky-400" />}
+                    />
+                    <NavCard
+                      text="Reminders"
+                      pathname="/reminders"
+                      onNavigate={() => setMenuModalOpen(false)}
+                      icon={<BellRingIcon className="text-amber-400" />}
                     />
                   </View>
                 </View>
