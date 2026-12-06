@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { reminders } from "@/db/schema";
-import { pickRandomColorIndex } from "@/group-colors";
+import { pickRandomColorIndex } from "@/item-colors";
 
 export function getRemindersQuery() {
   return db

@@ -6,7 +6,7 @@ import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import Card from "@/components/ui/Card";
 import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
-import { getGroupBgClass, getGroupTextClass } from "@/group-colors";
+import { getItemBgClass, getItemTextClass } from "@/item-colors";
 import { cn } from "@/utils/cn";
 
 type ReminderRowProps = {
@@ -24,7 +24,7 @@ export default function ReminderRow({ reminder, onDelete }: ReminderRowProps) {
       <View
         className={cn(
           "mr-3 size-4 rounded-full",
-          getGroupBgClass(reminder.colorIndex),
+          getItemBgClass(reminder.colorIndex),
         )}
       />
       <View className="flex-1">
@@ -33,7 +33,7 @@ export default function ReminderRow({ reminder, onDelete }: ReminderRowProps) {
           <Text
             className={cn(
               "text-lg font-bold",
-              getGroupTextClass(reminder.colorIndex),
+              getItemTextClass(reminder.colorIndex),
             )}
           >
             {pad(reminder.hour)}:{pad(reminder.minute)}

@@ -4,7 +4,7 @@ import type { Todo, TodoItem } from "@/db/schema";
 import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
-import { getGroupBgClass } from "@/group-colors";
+import { getItemBgClass } from "@/item-colors";
 import { cn } from "@/utils/cn";
 import { ChevronRightIcon } from "lucide-nativewind";
 
@@ -31,7 +31,7 @@ export default function TodoRow({ todo, headers }: TodoRowProps) {
           className={cn(
             "size-4 rounded-full border border-slate-800",
             index > 0 && "-ml-1.5",
-            getGroupBgClass(header.colorIndex ?? 0),
+            getItemBgClass(header.colorIndex ?? 0),
           )}
         />
       ))}

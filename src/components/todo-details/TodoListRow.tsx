@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { CheckIcon, GripVerticalIcon } from "lucide-nativewind";
 import { useReorderableDrag } from "react-native-reorderable-list";
 import type { TodoItem } from "@/db/schema";
-import { getGroupBgClass } from "@/group-colors";
+import { getItemBgClass } from "@/item-colors";
 import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import Card from "@/components/ui/Card";
@@ -70,7 +70,7 @@ export default function TodoListRow({
               testID="header-color-bar"
               className={cn(
                 "h-1.5 w-4/5 rounded-xl",
-                getGroupBgClass(row.colorIndex ?? 0),
+                getItemBgClass(row.colorIndex ?? 0),
               )}
             />
             <CheckboxIndicator isChecked={isChecked} />

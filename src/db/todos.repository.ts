@@ -1,7 +1,7 @@
 import { and, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { todos, todoItems, type Todo } from "@/db/schema";
-import { pickRandomColorIndex } from "@/group-colors";
+import { pickRandomColorIndex } from "@/item-colors";
 
 export function getTodosQuery() {
   return db.select().from(todos).orderBy(todos.createdAt);

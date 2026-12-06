@@ -4,10 +4,10 @@ import { getReorderableListProps } from "../helpers/reorderable-list-mock";
 import { useTodoItems, useTodo, useTodos } from "@/hooks/todos";
 import { renderApp, setupUser } from "../helpers/router";
 import {
-  getGroupBgClass,
-  MAX_GROUPS,
+  getItemBgClass,
+  ITEM_COLOR_COUNT,
   pickRandomColorIndex,
-} from "@/group-colors";
+} from "@/item-colors";
 import type { TodoItem } from "@/db/schema";
 import { router } from "expo-router";
 
@@ -153,11 +153,11 @@ describe("<TodoDetails />", () => {
     expect(colorBars).toHaveLength(2);
     expect(colorBars[0]).toHaveProp(
       "className",
-      expect.stringContaining(getGroupBgClass(0)),
+      expect.stringContaining(getItemBgClass(0)),
     );
     expect(colorBars[1]).toHaveProp(
       "className",
-      expect.stringContaining(getGroupBgClass(1)),
+      expect.stringContaining(getItemBgClass(1)),
     );
     for (const row of rows) expect(row).not.toBeChecked();
   });
@@ -222,7 +222,7 @@ describe("<TodoDetails />", () => {
     jest.spyOn(Math, "random").mockReturnValue(0);
     expect(pickRandomColorIndex([0])).toBe(1);
     jest.spyOn(Math, "random").mockReturnValue(0.999);
-    expect(pickRandomColorIndex([0])).toBe(MAX_GROUPS - 1);
+    expect(pickRandomColorIndex([0])).toBe(ITEM_COLOR_COUNT - 1);
     jest.restoreAllMocks();
   });
 

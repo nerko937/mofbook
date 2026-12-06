@@ -2,7 +2,7 @@
  * Written out as literals on purpose: Tailwind only generates classes it can
  * find as complete strings, so they must not be built with interpolation.
  */
-const groupClasses = {
+const itemColorClasses = {
   red: { bg: "bg-red-400", text: "text-red-400" },
   emerald: { bg: "bg-emerald-400", text: "text-emerald-400" },
   blue: { bg: "bg-blue-400", text: "text-blue-400" },
@@ -15,28 +15,28 @@ const groupClasses = {
   stone: { bg: "bg-stone-400", text: "text-stone-400" },
 } as const;
 
-export const MAX_GROUPS = Object.keys(groupClasses).length;
+export const ITEM_COLOR_COUNT = Object.keys(itemColorClasses).length;
 
-const groupClassList = Object.values(groupClasses);
+const itemColorClassList = Object.values(itemColorClasses);
 
-/** Random color index (0..MAX_GROUPS-1) not in `takenIndexes`, or undefined if none is left. */
+/** Random color index (0..ITEM_COLOR_COUNT-1) not in `takenIndexes`, or undefined if none is left. */
 export function pickRandomColorIndex(
   takenIndexes: readonly number[],
 ): number | undefined {
-  const free = groupClassList
+  const free = itemColorClassList
     .map((_, index) => index)
     .filter((index) => !takenIndexes.includes(index));
   return free[Math.floor(Math.random() * free.length)];
 }
 
-function getGroupClasses(colorIndex: number) {
-  return groupClassList[colorIndex] ?? groupClasses.red;
+function getItemColorClasses(colorIndex: number) {
+  return itemColorClassList[colorIndex] ?? itemColorClasses.red;
 }
 
-export function getGroupBgClass(colorIndex: number): string {
-  return getGroupClasses(colorIndex).bg;
+export function getItemBgClass(colorIndex: number): string {
+  return getItemColorClasses(colorIndex).bg;
 }
 
-export function getGroupTextClass(colorIndex: number): string {
-  return getGroupClasses(colorIndex).text;
+export function getItemTextClass(colorIndex: number): string {
+  return getItemColorClasses(colorIndex).text;
 }
