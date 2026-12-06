@@ -6,3 +6,10 @@ jest.mock("lucide-nativewind", () => new Proxy({}, { get: (_, name) => (name ===
 jest.mock("react-native-reorderable-list", () =>
   require("./__tests__/helpers/reorderable-list-mock"),
 );
+
+jest.mock("expo-notifications", () => ({
+  getPermissionsAsync: jest
+    .fn()
+    .mockResolvedValue({ granted: true, canAskAgain: true }),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+}));

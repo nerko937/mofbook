@@ -45,6 +45,19 @@ export const todoItems = sqliteTable(
 export type TodoItem = typeof todoItems.$inferSelect;
 export type NewTodoItem = typeof todoItems.$inferInsert;
 
+export const reminders = sqliteTable("reminders", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title", { length: 200 }).notNull(),
+  hour: integer("hour").notNull(),
+  minute: integer("minute").notNull(),
+  colorIndex: integer("color_index").notNull(),
+  createdAt: text("created_at")
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
+export type Reminder = typeof reminders.$inferSelect;
+export type NewReminder = typeof reminders.$inferInsert;
+
 export const todoRelations = relations(todos, ({ many }) => ({
   items: many(todoItems),
 }));

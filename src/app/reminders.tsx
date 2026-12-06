@@ -1,28 +1,60 @@
-import { View, TextInput, ActivityIndicator } from "react-native";
-import { useState } from "react";
-import { ChevronUpIcon } from "lucide-nativewind";
+import {
+  View,
+  TextInput,
+  ActivityIndicator,
+  FlatList,
+  Text,
+} from "react-native";
+import { useLayoutEffect, useState } from "react";
+import { useNavigation } from "expo-router";
+import { BellRingIcon, PlusIcon } from "lucide-nativewind";
 import AppPressable from "@/components/ui/AppPressable";
+import ReminderRow from "@/components/reminders/ReminderRow";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { useReminders } from "@/hooks/reminders";
 import { cn } from "@/utils/cn";
 import colors from "tailwindcss/colors";
+import StatusCard from "@/components/reminders/StatusCard";
 
-const TIME_FORM_STYLES = {
+const TIME_INPUT_STYLES = {
+  active: { input: "text-slate-100" },
+  disabled: { input: "text-red-400" },
+} as const;
+const SUBMIT_BUTTON_STYLES = {
   active: {
-    input: "text-slate-100",
-    submitBtn: "border-sky-400",
-    submitIcon: "text-sky-400",
+    button: "border-amber-500",
+    icon: "text-amber-500",
   },
   disabled: {
-    input: "text-red-400",
-    submitBtn: "border-slate-700",
-    submitIcon: "text-slate-700",
+    button: "border-slate-700",
+    icon: "text-slate-700",
   },
 } as const;
 
-export default function TextSubmitter() {
+export default function Reminders() {
+  const { fetchedReminders, addReminder, deleteReminder, isLoading } =
+    useReminders();
+  const navigation = useNavigation();
+  const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [isTimeValid, setIsTimeValid] = useState(false);
-  const dummySubmit = () => {};
+  const canSubmit = isTimeValid && title.trim() !== "";
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <View className="flex-row items-center rounded-full border border-amber-500 bg-slate-800 px-2 py-1">
+          <BellRingIcon
+            className="mr-1 size-4 text-amber-500"
+            strokeWidth={2.5}
+          />
+          <Text className="font-semibold text-amber-500">
+            {fetchedReminders.length} daily
+          </Text>
+        </View>
+      ),
+    });
+  }, [navigation, fetchedReminders]);
 
   const handleChangeText = (input: string) => {
     let formatted = input;
@@ -48,40 +80,83 @@ export default function TextSubmitter() {
     setIsTimeValid(hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59);
   };
 
-  const timeFormStyles = TIME_FORM_STYLES[isTimeValid ? "active" : "disabled"];
+  const handleSubmit = async () => {
+    if (!canSubmit) return;
+    const [hour, minute] = time.split(":");
+    await addReminder({
+      title: title.trim(),
+      hour: Number(hour),
+      minute: Number(minute),
+    });
+    setTitle("");
+    setTime("");
+    setIsTimeValid(false);
+  };
+
+  const timeInputStyles =
+    TIME_INPUT_STYLES[isTimeValid ? "active" : "disabled"];
+  const submitButtonStyles =
+    SUBMIT_BUTTON_STYLES[canSubmit ? "active" : "disabled"];
 
   return (
     <>
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" color={colors.slate[600]} />
-      </View>
+      {isLoading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color={colors.slate[600]} />
+        </View>
+      ) : (
+        <FlatList
+          data={fetchedReminders}
+          contentContainerClassName="px-5 pt-1"
+          keyExtractor={(reminder) => reminder.id.toString()}
+          renderItem={({ item: reminder }) => (
+            <ReminderRow reminder={reminder} onDelete={deleteReminder} />
+          )}
+          ListHeaderComponent={
+            <StatusCard isStandBy={fetchedReminders.length === 0} />
+          }
+          initialNumToRender={15}
+        />
+      )}
       <View className="border-t border-slate-700 px-5 pt-2">
         <View className="flex-row items-stretch justify-between">
-          <View className={cn(SURFACE_CLASSES, "flex-1 pl-3")}>
-            <TextInput
-              testID="text-submitter-input"
-              className={cn("placeholder:text-slate-400", timeFormStyles.input)}
-              value={time}
-              onChangeText={handleChangeText}
-              onSubmitEditing={dummySubmit}
-              placeholder="12:00"
-              keyboardType="number-pad"
-              maxLength={5}
-            />
-          </View>
+          <TextInput
+            testID="reminder-title-input"
+            className={cn(
+              SURFACE_CLASSES,
+              "flex-1 pl-3 text-slate-100 placeholder:text-slate-400",
+            )}
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Reminder title..."
+          />
+          <TextInput
+            testID="reminder-time-input"
+            className={cn(
+              SURFACE_CLASSES,
+              "ml-2 w-16 px-2 placeholder:text-slate-400",
+              timeInputStyles.input,
+            )}
+            value={time}
+            onChangeText={handleChangeText}
+            onSubmitEditing={handleSubmit}
+            placeholder="12:00"
+            keyboardType="number-pad"
+            maxLength={5}
+          />
           <AppPressable
-            testID="text-submitter-btn-submit"
+            testID="reminder-btn-submit"
             accessibilityRole="button"
             accessibilityLabel="Submit"
-            accessibilityState={{ disabled: isTimeValid }}
-            disabled={isTimeValid}
+            accessibilityState={{ disabled: !canSubmit }}
+            disabled={!canSubmit}
             className={cn(
               "ml-2 rounded-xl border bg-slate-800 p-2",
-              timeFormStyles.submitBtn,
+              submitButtonStyles.button,
             )}
-            onPress={dummySubmit}
+            onPress={handleSubmit}
           >
-            <ChevronUpIcon className={timeFormStyles.submitIcon} />
+            <PlusIcon className={submitButtonStyles.icon} />
           </AppPressable>
         </View>
       </View>

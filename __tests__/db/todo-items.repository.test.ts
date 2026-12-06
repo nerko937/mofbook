@@ -29,6 +29,7 @@ describe("todo rows repository", () => {
   beforeEach(async () => {
     exec("DROP TABLE IF EXISTS todo_items");
     exec("DROP TABLE IF EXISTS todos");
+    exec("DROP TABLE IF EXISTS reminders");
     const dir = "src/db/drizzle";
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql"))) {
       const migration = readFileSync(`${dir}/${file}`, "utf8");
