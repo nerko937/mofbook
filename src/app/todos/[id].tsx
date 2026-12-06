@@ -199,7 +199,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
         onConfirmation={async () => {
           await deleteTodo(todoId);
           setDeleteModalOpen(false);
-          router.replace("/");
+          router.back();
         }}
         onDismiss={() => setDeleteModalOpen(false)}
       />

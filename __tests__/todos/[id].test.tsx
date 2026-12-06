@@ -9,6 +9,7 @@ import {
   pickRandomColorIndex,
 } from "@/group-colors";
 import type { TodoItem } from "@/db/schema";
+import { router } from "expo-router";
 
 jest.mock("@/hooks/todos", () => ({
   useTodos: jest.fn(),
@@ -276,7 +277,10 @@ describe("<TodoDetails />", () => {
     });
 
     const user = setupUser();
-    await renderApp("/todos/1");
+    await renderApp("/");
+    await act(async () => {
+      router.push("/todos/1");
+    });
 
     const openDeleteModal = await waitFor(() =>
       screen.getByTestId("delete-todo-btn-modal-opn"),
