@@ -81,7 +81,7 @@ const WarningNotifications = ({ testID }: StatusRowProps) => (
       </View>
     </View>
     <AppPressable
-      testID="status-btn-notificationsenable"
+      testID="status-btn-notifications-enable"
       accessibilityRole="button"
       accessibilityLabel="Submit"
       className="my-1 flex-row items-center rounded-xl border border-sky-400 bg-sky-400/10 px-3"

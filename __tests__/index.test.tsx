@@ -1,6 +1,8 @@
+import { userEvent } from "@testing-library/react-native";
 import { screen, waitFor } from "expo-router/testing-library";
-import { useTodoItems, useTodo, useTodos } from "@/hooks/todos";
-import { renderApp, setupUser } from "./helpers/router";
+import { header, makeTodo } from "./helpers/fixtures";
+import { mockTodo, mockTodoItems, mockTodos } from "./helpers/mock-todo-hooks";
+import { renderApp } from "./helpers/router";
 
 jest.mock("@/hooks/todos", () => ({
   useTodos: jest.fn(),
@@ -8,42 +10,18 @@ jest.mock("@/hooks/todos", () => ({
   useTodoItems: jest.fn(),
 }));
 
-const mockUseTodos = jest.mocked(useTodos);
-const mockUseTodo = jest.mocked(useTodo);
-const mockUseTodoItems = jest.mocked(useTodoItems);
-
 describe("<Index />", () => {
   beforeEach(() => {
-    mockUseTodos.mockReturnValue({
-      fetchedTodos: [],
-      headersByTodoId: new Map(),
-      addTodo: jest.fn(),
-      isLoading: false,
-    });
-    mockUseTodo.mockReturnValue({
-      getTodo: jest.fn(),
-      deleteTodo: jest.fn(),
-    });
-    mockUseTodoItems.mockReturnValue({
-      fetchedItems: [],
-      isLoading: false,
-      addTodoItem: jest.fn(),
-      addTodoHeader: jest.fn(),
-      moveTodoItem: jest.fn(),
-      deleteTodoItems: jest.fn(),
-    });
+    mockTodos();
+    mockTodo();
+    mockTodoItems();
   });
 
-  test("add todo", async () => {
+  test("adds a todo", async () => {
     const addTodo = jest.fn();
-    mockUseTodos.mockReturnValue({
-      fetchedTodos: [],
-      headersByTodoId: new Map(),
-      addTodo,
-      isLoading: false,
-    });
+    mockTodos({ addTodo });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/");
     expect(screen.queryAllByTestId("todo-row")).toHaveLength(0);
 
@@ -54,41 +32,16 @@ describe("<Index />", () => {
   });
 
   test("renders a stored todo with its groups and navigates to its details", async () => {
-    const todo = { id: 42, name: "new todo", createdAt: "2026-01-01" };
-    mockUseTodos.mockReturnValue({
+    const todo = makeTodo({ id: 42, name: "new todo" });
+    mockTodos({
       fetchedTodos: [todo],
       headersByTodoId: new Map([
-        [
-          42,
-          [
-            {
-              id: 1,
-              todoId: 42,
-              kind: "header",
-              content: null,
-              position: 1,
-              colorIndex: 0,
-            },
-            {
-              id: 2,
-              todoId: 42,
-              kind: "header",
-              content: null,
-              position: 2,
-              colorIndex: 1,
-            },
-          ],
-        ],
+        [42, [header(1, 0, { todoId: 42 }), header(2, 1, { todoId: 42 })]],
       ]),
-      addTodo: jest.fn(),
-      isLoading: false,
     });
-    mockUseTodo.mockReturnValue({
-      getTodo: jest.fn().mockResolvedValue(todo),
-      deleteTodo: jest.fn(),
-    });
+    mockTodo({ getTodo: jest.fn().mockResolvedValue(todo) });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/");
     expect(screen.getByTestId("todo-row")).toHaveTextContent(
       "new todo2 sections",

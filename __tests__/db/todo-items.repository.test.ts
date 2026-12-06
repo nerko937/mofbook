@@ -1,6 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
-import { db, sqlite } from "@/db/client";
+import { db } from "@/db/client";
 import { todoItems, todos } from "@/db/schema";
 import {
   addTodoHeader,
@@ -8,12 +7,9 @@ import {
   deleteTodoItems,
   moveTodoItem,
 } from "@/db/todos.repository";
+import { migrateDb, resetDb } from "../helpers/db";
 
 jest.mock("@/db/client");
-
-// The mocked client is better-sqlite3, but is typed as expo-sqlite
-const exec = (sql: string) =>
-  (sqlite as unknown as { exec: (sql: string) => void }).exec(sql);
 
 async function rowsOf(todoId: number) {
   const rows = await db
@@ -24,19 +20,11 @@ async function rowsOf(todoId: number) {
   return rows.map((row) => row.content ?? `header#${row.id}`);
 }
 
-describe("todo rows repository", () => {
-  beforeEach(async () => {
-    exec("DROP TABLE IF EXISTS todo_items");
-    exec("DROP TABLE IF EXISTS todos");
-    exec("DROP TABLE IF EXISTS reminders");
-    const dir = "src/db/drizzle";
-    for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql"))) {
-      const migration = readFileSync(`${dir}/${file}`, "utf8");
-      for (const statement of migration.split("--> statement-breakpoint")) {
-        exec(statement);
-      }
-    }
+describe("todo items repository", () => {
+  beforeAll(migrateDb);
 
+  beforeEach(async () => {
+    resetDb();
     await db.insert(todos).values([{ name: "todo" }, { name: "other todo" }]);
     await addTodoItem({ todoId: 1, content: "a" }); // id 1
     await addTodoItem({ todoId: 1, content: "b" }); // id 2

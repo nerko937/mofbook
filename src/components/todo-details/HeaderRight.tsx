@@ -39,7 +39,7 @@ const HeaderRight = ({
           vertically centered. */}
       <View className="py-2 pr-2">
         <AppPressable
-          testID="delete-items-btn-del-checked"
+          testID="delete-items-btn-delete-checked"
           accessibilityRole="button"
           accessibilityState={{ disabled: !hasSelection }}
           disabled={!hasSelection}
@@ -54,7 +54,7 @@ const HeaderRight = ({
         {hasSelection && <SelectionBadge count={selectedCount} />}
       </View>
       <AppPressable
-        testID="delete-todo-btn-modal-opn"
+        testID="delete-todo-btn-open-modal"
         className={cn(SURFACE_CLASSES, "p-2")}
         accessibilityRole="button"
         accessibilityLabel="Delete todo"

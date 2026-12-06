@@ -183,7 +183,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
           />
         </View>
         <AppPressable
-          testID="add-header-btn"
+          testID="todo-btn-add-header"
           accessibilityRole="button"
           accessibilityLabel="Add header"
           className={cn(SURFACE_CLASSES, "ml-2 justify-center p-2")}

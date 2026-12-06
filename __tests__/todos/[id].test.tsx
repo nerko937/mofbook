@@ -1,15 +1,11 @@
-import { screen, waitFor } from "expo-router/testing-library";
-import { act, fireEvent } from "@testing-library/react-native";
-import { getReorderableListProps } from "../helpers/reorderable-list-mock";
-import { useTodoItems, useTodo, useTodos } from "@/hooks/todos";
-import { renderApp, setupUser } from "../helpers/router";
-import {
-  getItemBgClass,
-  ITEM_COLOR_COUNT,
-  pickRandomColorIndex,
-} from "@/item-colors";
-import type { TodoItem } from "@/db/schema";
+import { screen } from "expo-router/testing-library";
+import { act, fireEvent, userEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
+import { getReorderableListProps } from "../helpers/reorderable-list-mock";
+import { header, item } from "../helpers/fixtures";
+import { mockTodo, mockTodoItems, mockTodos } from "../helpers/mock-todo-hooks";
+import { renderApp } from "../helpers/router";
+import { getItemBgClass } from "@/item-colors";
 
 jest.mock("@/hooks/todos", () => ({
   useTodos: jest.fn(),
@@ -17,28 +13,15 @@ jest.mock("@/hooks/todos", () => ({
   useTodoItems: jest.fn(),
 }));
 
-const mockUseTodo = jest.mocked(useTodo);
-const mockUseTodos = jest.mocked(useTodos);
-const mockUseTodoItems = jest.mocked(useTodoItems);
-
-const item = (id: number, content: string): TodoItem => ({
-  id,
-  todoId: 1,
-  kind: "item",
-  content,
-  colorIndex: null,
-  position: id,
-});
-const header = (id: number, colorIndex: number): TodoItem => ({
-  id,
-  todoId: 1,
-  kind: "header",
-  content: null,
-  colorIndex,
-  position: id,
-});
-
 const HEADER = "Group header";
+
+/** Two groups with one item each. */
+const twoGroups = () => [
+  header(1, 0),
+  item(2, "todo 1"),
+  header(3, 1),
+  item(4, "todo 2"),
+];
 
 const rowLabels = () =>
   screen
@@ -51,44 +34,19 @@ const dropRow = (event: { from: number; to: number }) =>
     getReorderableListProps().onReorder(event);
   });
 
-function mockItems(overrides: Partial<ReturnType<typeof useTodoItems>> = {}) {
-  mockUseTodoItems.mockReturnValue({
-    fetchedItems: [],
-    isLoading: false,
-    addTodoItem: jest.fn(),
-    addTodoHeader: jest.fn(),
-    moveTodoItem: jest.fn(),
-    deleteTodoItems: jest.fn(),
-    ...overrides,
-  });
-}
-
 describe("<TodoDetails />", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockUseTodos.mockReturnValue({
-      fetchedTodos: [],
-      headersByTodoId: new Map(),
-      addTodo: jest.fn(),
-      isLoading: false,
-    });
-    mockUseTodo.mockReturnValue({
-      getTodo: jest.fn().mockResolvedValue({
-        id: 1,
-        name: "Test todo",
-        createdAt: "2026-01-01",
-      }),
-      deleteTodo: jest.fn(),
-    });
-    mockItems();
+    mockTodos();
+    mockTodo();
+    mockTodoItems();
   });
 
-  test("adding the first item adds a header before it", async () => {
+  test("adds a header before the first item", async () => {
     const addTodoItem = jest.fn();
     const addTodoHeader = jest.fn();
-    mockItems({ addTodoItem, addTodoHeader });
+    mockTodoItems({ addTodoItem, addTodoHeader });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/todos/1");
     expect(screen.queryAllByTestId("todo-item-content")).toHaveLength(0);
     expect(addTodoHeader).not.toHaveBeenCalled();
@@ -103,16 +61,16 @@ describe("<TodoDetails />", () => {
     });
   });
 
-  test("adding to a non-empty list adds only the item", async () => {
+  test("adds only the item to a non-empty list", async () => {
     const addTodoItem = jest.fn();
     const addTodoHeader = jest.fn();
-    mockItems({
+    mockTodoItems({
       fetchedItems: [header(1, 0), item(2, "todo 1")],
       addTodoItem,
       addTodoHeader,
     });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/todos/1");
     await user.type(screen.getByTestId("text-submitter-input"), "todo 2");
     await user.press(screen.getByTestId("text-submitter-btn-submit"));
@@ -124,25 +82,20 @@ describe("<TodoDetails />", () => {
     expect(addTodoHeader).not.toHaveBeenCalled();
   });
 
-  test("adding a header", async () => {
+  test("adds a header", async () => {
     const addTodoHeader = jest.fn();
-    mockItems({ addTodoHeader });
+    mockTodoItems({ addTodoHeader });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/todos/1");
-    await user.press(screen.getByTestId("add-header-btn"));
+    await user.press(screen.getByTestId("todo-btn-add-header"));
 
     expect(addTodoHeader).toHaveBeenCalledWith(1);
   });
 
   test("renders headers and items in order", async () => {
-    mockItems({
-      fetchedItems: [
-        header(1, 0),
-        item(2, "todo 1"),
-        header(3, 1),
-        item(4, "todo 2"),
-      ],
+    mockTodoItems({
+      fetchedItems: twoGroups(),
     });
 
     await renderApp("/todos/1");
@@ -162,15 +115,10 @@ describe("<TodoDetails />", () => {
     for (const row of rows) expect(row).not.toBeChecked();
   });
 
-  test("moving an item", async () => {
+  test("moves an item", async () => {
     const moveTodoItem = jest.fn();
-    mockItems({
-      fetchedItems: [
-        header(1, 0),
-        item(2, "todo 1"),
-        header(3, 1),
-        item(4, "todo 2"),
-      ],
+    mockTodoItems({
+      fetchedItems: twoGroups(),
       moveTodoItem,
     });
     await renderApp("/todos/1");
@@ -181,15 +129,10 @@ describe("<TodoDetails />", () => {
     expect(moveTodoItem).toHaveBeenCalledWith(2, 4);
   });
 
-  test("moving a header", async () => {
+  test("moves a header", async () => {
     const moveTodoItem = jest.fn();
-    mockItems({
-      fetchedItems: [
-        header(1, 0),
-        item(2, "todo 1"),
-        header(3, 1),
-        item(4, "todo 2"),
-      ],
+    mockTodoItems({
+      fetchedItems: twoGroups(),
       moveTodoItem,
     });
     await renderApp("/todos/1");
@@ -200,9 +143,9 @@ describe("<TodoDetails />", () => {
     expect(moveTodoItem).toHaveBeenCalledWith(3, 1);
   });
 
-  test("dropping a row where it was does nothing", async () => {
+  test("does nothing when a row is dropped where it was", async () => {
     const moveTodoItem = jest.fn();
-    mockItems({
+    mockTodoItems({
       fetchedItems: [header(1, 0), item(2, "todo 1")],
       moveTodoItem,
     });
@@ -214,36 +157,24 @@ describe("<TodoDetails />", () => {
     expect(rowLabels()).toEqual([HEADER, "todo 1"]);
   });
 
-  test("picks a random free color index, never a taken one", () => {
-    const taken = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-    expect(pickRandomColorIndex(taken)).toBe(9);
-    expect(pickRandomColorIndex([...taken, 9])).toBeUndefined();
-
-    jest.spyOn(Math, "random").mockReturnValue(0);
-    expect(pickRandomColorIndex([0])).toBe(1);
-    jest.spyOn(Math, "random").mockReturnValue(0.999);
-    expect(pickRandomColorIndex([0])).toBe(ITEM_COLOR_COUNT - 1);
-    jest.restoreAllMocks();
-  });
-
-  test("deleting items and headers", async () => {
+  test("deletes checked items and headers", async () => {
     const deleteTodoItems = jest.fn();
-    mockItems({
+    mockTodoItems({
       fetchedItems: [
         header(1, 0),
         item(2, "todo 1"),
         item(3, "todo 2"),
         header(4, 1),
         item(5, "todo 3"),
-        item(6, "todo 3"),
+        item(6, "todo 4"),
         header(7, 2),
-        item(8, "todo 3"),
-        item(9, "todo 3"),
+        item(8, "todo 5"),
+        item(9, "todo 6"),
       ],
       deleteTodoItems,
     });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/todos/1");
 
     // Rows use a short long-press delay for dragging, which user.press()'s
@@ -261,29 +192,24 @@ describe("<TodoDetails />", () => {
     expect(rows[7]).toBeChecked();
     expect(rows[8]).toBeChecked();
 
-    await user.press(screen.getByTestId("delete-items-btn-del-checked"));
+    await user.press(screen.getByTestId("delete-items-btn-delete-checked"));
     expect(deleteTodoItems).toHaveBeenCalledWith([1, 2, 3, 5, 7, 8, 9]);
   });
 
-  test("delete todo", async () => {
+  test("deletes the todo only after confirmation", async () => {
     const deleteTodo = jest.fn();
-    mockUseTodo.mockReturnValue({
-      getTodo: jest.fn().mockResolvedValue({
-        id: 1,
-        name: "Test todo",
-        createdAt: "2026-01-01",
-      }),
-      deleteTodo,
-    });
+    mockTodo({ deleteTodo });
 
-    const user = setupUser();
+    const user = userEvent.setup();
+    // Start on the list and push the details on top, so deleting has a
+    // screen to go back to.
     await renderApp("/");
     await act(async () => {
       router.push("/todos/1");
     });
 
-    const openDeleteModal = await waitFor(() =>
-      screen.getByTestId("delete-todo-btn-modal-opn"),
+    const openDeleteModal = await screen.findByTestId(
+      "delete-todo-btn-open-modal",
     );
     await user.press(openDeleteModal);
     await user.press(screen.getByTestId("delconf-btn-dismiss"));

@@ -2,7 +2,6 @@ import {
   renderRouter,
   type RenderRouterOptions,
 } from "expo-router/testing-library";
-import { userEvent } from "@testing-library/react-native";
 import { Stack } from "expo-router";
 import type { ComponentType } from "react";
 
@@ -33,8 +32,4 @@ export async function renderApp(
     },
     { initialUrl, ...options },
   );
-}
-
-export function setupUser() {
-  return userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 }

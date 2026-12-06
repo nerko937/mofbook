@@ -1,9 +1,8 @@
-import { act } from "react";
 import { Text } from "react-native";
+import { act, userEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter, screen, waitFor } from "expo-router/testing-library";
 import AppStack from "@/components/layout/AppStack";
-import { setupUser } from "../helpers/router";
 
 // AppStack is tested against stub routes: no real screens, no DB hooks.
 // <AppStack /> without <Screen> children registers every route by itself;
@@ -22,26 +21,28 @@ function renderStack(initialUrl: string) {
   );
 }
 
-describe("Header buttons", () => {
-  test("main path has menu icon", async () => {
+describe("<AppStack /> header buttons", () => {
+  test("shows the menu icon on the main path", async () => {
     await renderStack("/");
     expect(screen.getByTestId("stack-btn-menu")).toBeOnTheScreen();
     expect(screen.queryByTestId("stack-btn-back")).not.toBeOnTheScreen();
   });
 
-  test("reminders path has menu icon", async () => {
+  test("shows the menu icon on the reminders path", async () => {
     await renderStack("/reminders");
     expect(screen).toHavePathname("/reminders");
     expect(screen.getByTestId("stack-btn-menu")).toBeOnTheScreen();
     expect(screen.queryByTestId("stack-btn-back")).not.toBeOnTheScreen();
   });
 
-  test("main and todo roundtrip with icons check", async () => {
-    const user = setupUser();
+  test("swaps the menu icon for a back icon on a todo and back again", async () => {
+    const user = userEvent.setup();
     await renderStack("/");
     expect(screen.getByTestId("stack-btn-menu")).toBeOnTheScreen();
 
-    act(() => router.push("/todos/42"));
+    await act(async () => {
+      router.push("/todos/42");
+    });
 
     await waitFor(() => expect(screen).toHavePathname("/todos/42"));
     expect(screen.getByTestId("stack-btn-back")).toBeOnTheScreen();
@@ -53,9 +54,9 @@ describe("Header buttons", () => {
   });
 });
 
-describe("Navigation menu", () => {
-  test("is closed until the menu button is pressed", async () => {
-    const user = setupUser();
+describe("<AppStack /> navigation menu", () => {
+  test("stays closed until the menu button is pressed", async () => {
+    const user = userEvent.setup();
     await renderStack("/");
     expect(screen.queryByTestId("nav-view-menu")).not.toBeOnTheScreen();
 
@@ -66,8 +67,8 @@ describe("Navigation menu", () => {
     expect(screen.getByTestId("nav-card-reminders")).toBeOnTheScreen();
   });
 
-  test("close button hides the menu", async () => {
-    const user = setupUser();
+  test("hides the menu with the close button", async () => {
+    const user = userEvent.setup();
     await renderStack("/");
     await user.press(screen.getByTestId("stack-btn-menu"));
     expect(screen.getByTestId("nav-view-menu")).toBeOnTheScreen();
@@ -77,8 +78,8 @@ describe("Navigation menu", () => {
     expect(screen.queryByTestId("nav-view-menu")).not.toBeOnTheScreen();
   });
 
-  test("selecting Reminders navigates there and closes the menu", async () => {
-    const user = setupUser();
+  test("navigates to Reminders and closes the menu when it is selected", async () => {
+    const user = userEvent.setup();
     await renderStack("/");
     await user.press(screen.getByTestId("stack-btn-menu"));
 
@@ -89,8 +90,8 @@ describe("Navigation menu", () => {
     expect(screen.getByTestId("stub-view-reminders")).toBeOnTheScreen();
   });
 
-  test("the card of the current path is disabled", async () => {
-    const user = setupUser();
+  test("disables the card of the current path", async () => {
+    const user = userEvent.setup();
     await renderStack("/reminders");
     await user.press(screen.getByTestId("stack-btn-menu"));
 

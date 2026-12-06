@@ -1,34 +1,32 @@
-import { screen } from "expo-router/testing-library";
-import { renderApp, setupUser } from "./helpers/router";
-import { useReminders } from "@/hooks/reminders";
-import { getPermissionsAsync, requestPermissionsAsync } from "expo-notifications";
 import { Linking } from "react-native";
+import {
+  getPermissionsAsync,
+  requestPermissionsAsync,
+  type NotificationPermissionsStatus,
+} from "expo-notifications";
+import { userEvent } from "@testing-library/react-native";
+import { screen } from "expo-router/testing-library";
+import { makeReminder } from "./helpers/fixtures";
+import { mockReminders } from "./helpers/mock-reminder-hooks";
+import { renderApp } from "./helpers/router";
+
 jest.mock("@/hooks/reminders", () => ({
   useReminders: jest.fn(),
 }));
 
-const mockUseReminders = jest.mocked(useReminders);
+const permissions = (status: Partial<NotificationPermissionsStatus>) =>
+  status as NotificationPermissionsStatus;
 
 describe("<Reminders />", () => {
   beforeEach(() => {
-    mockUseReminders.mockReturnValue({
-      fetchedReminders: [],
-      isLoading: false,
-      addReminder: jest.fn(),
-      deleteReminder: jest.fn(),
-    });
+    mockReminders();
   });
 
-  test("add reminder", async () => {
+  test("adds a reminder", async () => {
     const addReminder = jest.fn();
-    mockUseReminders.mockReturnValue({
-      fetchedReminders: [],
-      isLoading: false,
-      addReminder,
-      deleteReminder: jest.fn(),
-    });
+    mockReminders({ addReminder });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/reminders");
     expect(screen.queryAllByTestId("reminder-row")).toHaveLength(0);
 
@@ -39,44 +37,34 @@ describe("<Reminders />", () => {
     expect(addReminder).toHaveBeenCalledWith({
       title: "new reminder",
       hour: 12,
-      minute: 0
+      minute: 0,
     });
   });
 
   test("renders stored reminders", async () => {
-    const reminders = [
-      { id: 42, title: "new reminder 1", hour: 12, minute: 0, colorIndex: 0, createdAt: "2026-01-01" },
-      { id: 43, title: "new reminder 2", hour: 14, minute: 0, colorIndex: 1, createdAt: "2026-01-01" },
-    ]
-    mockUseReminders.mockReturnValue({
-      fetchedReminders: reminders,
-      isLoading: false,
-      addReminder: jest.fn(),
-      deleteReminder: jest.fn(),
+    mockReminders({
+      fetchedReminders: [
+        makeReminder({ id: 42, title: "new reminder 1", hour: 12 }),
+        makeReminder({ id: 43, title: "new reminder 2", hour: 14 }),
+      ],
     });
 
     await renderApp("/reminders");
-    const rows = screen.getAllByTestId("reminder-row")
+
+    const rows = screen.getAllByTestId("reminder-row");
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent(
-      "new reminder 112:00Every day",
-    );
-    expect(rows[1]).toHaveTextContent(
-      "new reminder 214:00Every day",
-    );
+    expect(rows[0]).toHaveTextContent("new reminder 112:00Every day");
+    expect(rows[1]).toHaveTextContent("new reminder 214:00Every day");
   });
 
-  test("delete reminder", async () => {
-    const reminder = { id: 42, title: "new reminder 1", hour: 12, minute: 0, colorIndex: 0, createdAt: "2026-01-01" }
-    const deleteReminder = jest.fn()
-    mockUseReminders.mockReturnValue({
-      fetchedReminders: [reminder],
-      isLoading: false,
-      addReminder: jest.fn(),
+  test("deletes a reminder only after confirmation", async () => {
+    const deleteReminder = jest.fn();
+    mockReminders({
+      fetchedReminders: [makeReminder({ id: 42 })],
       deleteReminder,
     });
 
-    const user = setupUser();
+    const user = userEvent.setup();
     await renderApp("/reminders");
     const openDeleteModal = screen.getByTestId("reminder-btn-delete");
     await user.press(openDeleteModal);
@@ -88,70 +76,65 @@ describe("<Reminders />", () => {
     expect(deleteReminder).toHaveBeenCalledWith(42);
   });
 
-  test("shows ok notifcation statuses", async () => {
-    mockUseReminders.mockReturnValue({
-      fetchedReminders: [{ id: 42, title: "new reminder 1", hour: 12, minute: 0, colorIndex: 0, createdAt: "2026-01-01" }],
-      isLoading: false,
-      addReminder: jest.fn(),
-      deleteReminder: jest.fn(),
-    });
+  test("shows ok notification statuses", async () => {
+    mockReminders({ fetchedReminders: [makeReminder()] });
+
     await renderApp("/reminders");
 
     expect(screen.getByTestId("status-card-maintext")).toHaveTextContent(
-      "All reminders activeEverything is set up and running normally."
-    )
+      "All reminders activeEverything is set up and running normally.",
+    );
     expect(screen.getByTestId("status-card-notifications")).toHaveTextContent(
-      "App notificationsEnabled"
-    )
+      "App notificationsEnabled",
+    );
     expect(screen.getByTestId("status-card-nags")).toHaveTextContent(
-      "Follow-up alertsActive"
-    )
-  })
+      "Follow-up alertsActive",
+    );
+  });
 
-  test("shows warning notifcation statuses and handling action buttons", async () => {
-    mockUseReminders.mockReturnValue({
-      fetchedReminders: [{ id: 42, title: "new reminder 1", hour: 12, minute: 0, colorIndex: 0, createdAt: "2026-01-01" }],
-      isLoading: false,
-      addReminder: jest.fn(),
-      deleteReminder: jest.fn(),
-    });
-    const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue();
-    jest.mocked(getPermissionsAsync).mockResolvedValueOnce({
-      granted: false,
-      canAskAgain: false,
-    } as any)
-    jest.mocked(requestPermissionsAsync).mockResolvedValueOnce({
-      granted: false,
-    } as any)
-    const user = setupUser();
+  test("shows warning notification statuses and handles the action buttons", async () => {
+    mockReminders({ fetchedReminders: [makeReminder()] });
+    const openSettings = jest
+      .spyOn(Linking, "openSettings")
+      .mockResolvedValue();
+    jest
+      .mocked(getPermissionsAsync)
+      .mockResolvedValueOnce(
+        permissions({ granted: false, canAskAgain: false }),
+      );
+    jest
+      .mocked(requestPermissionsAsync)
+      .mockResolvedValueOnce(permissions({ granted: false }));
+
+    const user = userEvent.setup();
     await renderApp("/reminders");
 
     expect(screen.getByTestId("status-card-maintext")).toHaveTextContent(
-      "Action neededSome reminder settings need your attention."
-    )
+      "Action neededSome reminder settings need your attention.",
+    );
     expect(screen.getByTestId("status-card-notifications")).toHaveTextContent(
-      "App notificationsTurned offTurn On"
-    )
+      "App notificationsTurned offTurn On",
+    );
     expect(screen.getByTestId("status-card-nags")).toHaveTextContent(
-      "Follow-up alertsActive"
-    )
+      "Follow-up alertsActive",
+    );
 
     // Also add nags restore button later
-    await user.press(screen.getByTestId("status-btn-notificationsenable"))
-    expect(openSettings).toHaveBeenCalled()
-  })
+    await user.press(screen.getByTestId("status-btn-notifications-enable"));
+    expect(openSettings).toHaveBeenCalled();
+  });
 
-  test("shows standby notifcation statuses", async () => {
+  test("shows standby notification statuses", async () => {
     await renderApp("/reminders");
 
     expect(screen.getByTestId("status-card-maintext")).toHaveTextContent(
-      "No reminders setAdd a daily reminder below to get started."
-    )
+      "No reminders setAdd a daily reminder below to get started.",
+    );
     expect(screen.getByTestId("status-card-notifications")).toHaveTextContent(
-      "App notificationsEnabled"
-    )
+      "App notificationsEnabled",
+    );
     expect(screen.getByTestId("status-card-nags")).toHaveTextContent(
-      "Follow-up alertsStandby"
-    )
-  })
+      "Follow-up alertsStandby",
+    );
+  });
 });
