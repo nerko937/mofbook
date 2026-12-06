@@ -6,6 +6,7 @@ import TodoRow from "@/components/index/TodoRow";
 import { useNavigation } from "expo-router";
 import { useLayoutEffect } from "react";
 import { SquareCheckBigIcon } from "lucide-nativewind";
+import EmptyRow from "@/components/ui/EmptyRow";
 
 export default function Index() {
   const { fetchedTodos, headersByTodoId, addTodo, isLoading } = useTodos();
@@ -42,6 +43,13 @@ export default function Index() {
           renderItem={({ item: todo }) => (
             <TodoRow todo={todo} headers={headersByTodoId.get(todo.id) ?? []} />
           )}
+          ListEmptyComponent={
+            <EmptyRow
+              icon={SquareCheckBigIcon}
+              title="No todo lists yet"
+              description="Enter a name below to create your first list"
+            />
+          }
           initialNumToRender={15}
         />
       )}

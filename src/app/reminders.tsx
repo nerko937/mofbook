@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { useLayoutEffect, useState } from "react";
 import { useNavigation } from "expo-router";
-import { BellRingIcon, PlusIcon } from "lucide-nativewind";
+import { BellRingIcon, CalendarClockIcon, PlusIcon } from "lucide-nativewind";
 import AppPressable from "@/components/ui/AppPressable";
 import ReminderRow from "@/components/reminders/ReminderRow";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
@@ -15,6 +15,7 @@ import { useReminders } from "@/hooks/reminders";
 import { cn } from "@/utils/cn";
 import colors from "tailwindcss/colors";
 import StatusCard from "@/components/reminders/StatusCard";
+import EmptyRow from "@/components/ui/EmptyRow";
 
 const TIME_INPUT_STYLES = {
   active: { input: "text-slate-100" },
@@ -114,6 +115,13 @@ export default function Reminders() {
           )}
           ListHeaderComponent={
             <StatusCard isStandBy={fetchedReminders.length === 0} />
+          }
+          ListEmptyComponent={
+            <EmptyRow
+              icon={CalendarClockIcon}
+              title="Your schedule is clear"
+              description="Enter a title and time below to create your first daily reminder."
+            />
           }
           initialNumToRender={15}
         />
