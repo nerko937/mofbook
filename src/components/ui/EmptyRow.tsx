@@ -15,12 +15,12 @@ export default function EmptyRow({
   description,
 }: EmptyRowProps) {
   return (
-    <Card className="my-1.5 flex-col items-center gap-1 border-dashed border-slate-700 bg-slate-800 p-6 text-center">
+    <Card className="my-1.5 flex-col items-center gap-1 border-dashed border-slate-700 bg-slate-800 p-6">
       <View className="rounded-full border border-slate-600 p-2">
         <Component className="text-slate-400" />
       </View>
       <AppText className="text-lg font-bold">{title}</AppText>
-      <Text className="text-slate-400">{description}</Text>
+      <Text className="text-center text-slate-400">{description}</Text>
     </Card>
   );
 }
