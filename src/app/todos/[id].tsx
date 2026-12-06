@@ -2,7 +2,7 @@ import { ActivityIndicator, Keyboard, View, type FlatList } from "react-native";
 import colors from "tailwindcss/colors";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { MinusIcon } from "lucide-nativewind";
+import { ListPlusIcon, MinusIcon } from "lucide-nativewind";
 import type { TodoItem } from "@/db/schema";
 import { useTodoItems, useTodo } from "@/hooks/todos";
 import AppText from "@/components/ui/AppText";
@@ -17,6 +17,7 @@ import { parseId } from "@/utils/parse-id";
 import ReorderableList, {
   type ReorderableListReorderEvent,
 } from "react-native-reorderable-list";
+import EmptyRow from "@/components/ui/EmptyRow";
 
 export default function TodoDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,7 +38,6 @@ function TodoDetails({ todoId }: { todoId: number }) {
     isLoading,
     addTodoItem,
     addTodoHeader,
-    ensureFirstHeader,
     moveTodoItem,
     deleteTodoItems,
   } = useTodoItems(todoId);
@@ -103,10 +103,6 @@ function TodoDetails({ todoId }: { todoId: number }) {
     });
   };
 
-  useEffect(() => {
-    void ensureFirstHeader(todoId);
-  }, [todoId, ensureFirstHeader]);
-
   const listRef = useRef<FlatList<TodoItem>>(null);
   const scrollToEndOnNextResize = useRef(false);
   const prevRowCount = useRef(fetchedItems.length);
@@ -134,6 +130,8 @@ function TodoDetails({ todoId }: { todoId: number }) {
   };
 
   const handleAddItem = async (text: string) => {
+    // An empty list starts with a header; later adds are plain items.
+    if (!isLoading && fetchedItems.length === 0) await addTodoHeader(todoId);
     await addTodoItem({ todoId, content: text });
   };
 
@@ -156,7 +154,14 @@ function TodoDetails({ todoId }: { todoId: number }) {
           onReorder={handleReorder}
           extraData={checkedIds}
           keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={<View className="h-2" />}
+          contentContainerClassName="px-5 pt-2"
+          ListEmptyComponent={
+            <EmptyRow
+              icon={ListPlusIcon}
+              title="No items yet"
+              description="Add tasks below, use the section bar button to group them, and drag anything to reorder."
+            />
+          }
           renderItem={({ item: row }) => (
             <TodoListRow
               row={row}

@@ -3,7 +3,6 @@ import type { TodoItem } from "@/db/schema";
 import {
   addTodo,
   addTodoHeader,
-  ensureFirstHeader,
   addTodoItem,
   moveTodoItem,
   getAllHeadersQuery,
@@ -55,7 +54,6 @@ export function useTodoItems(todoId: number) {
     isLoading: updatedAt === undefined,
     addTodoItem,
     addTodoHeader,
-    ensureFirstHeader,
     moveTodoItem,
     deleteTodoItems,
   };

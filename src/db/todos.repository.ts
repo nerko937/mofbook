@@ -20,27 +20,6 @@ export async function addTodo(name: string): Promise<void> {
   await db.insert(todos).values({ name });
 }
 
-export async function ensureFirstHeader(todoId: number): Promise<void> {
-  db.transaction((tx) => {
-    const existing = tx
-      .select({ id: todoItems.id })
-      .from(todoItems)
-      .where(eq(todoItems.todoId, todoId))
-      .limit(1)
-      .all();
-    if (existing.length > 0) return;
-
-    tx.insert(todoItems)
-      .values({
-        todoId,
-        kind: "header",
-        colorIndex: pickRandomColorIndex([]) ?? 0,
-        position: 1,
-      })
-      .run();
-  });
-}
-
 export async function deleteTodo(todoId: number): Promise<void> {
   await db.delete(todos).where(eq(todos.id, todoId));
 }

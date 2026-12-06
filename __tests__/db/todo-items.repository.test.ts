@@ -3,7 +3,6 @@ import { eq } from "drizzle-orm";
 import { db, sqlite } from "@/db/client";
 import { todoItems, todos } from "@/db/schema";
 import {
-  ensureFirstHeader,
   addTodoHeader,
   addTodoItem,
   deleteTodoItems,
@@ -44,21 +43,6 @@ describe("todo rows repository", () => {
     await addTodoHeader(1); // id 3
     await addTodoItem({ todoId: 1, content: "c" }); // id 4
     await addTodoItem({ todoId: 2, content: "x" }); // id 5
-  });
-
-  test("ensureFirstHeader only fills an empty todo, once", async () => {
-    await db.insert(todos).values({ name: "fresh" });
-    await ensureFirstHeader(3);
-    await ensureFirstHeader(3);
-    const rows = await db
-      .select()
-      .from(todoItems)
-      .where(eq(todoItems.todoId, 3));
-    expect(rows).toMatchObject([{ kind: "header", position: 1 }]);
-    expect(rows[0]?.colorIndex).not.toBeNull();
-
-    await ensureFirstHeader(1); // already has rows
-    expect(await rowsOf(1)).toEqual(["a", "b", "header#3", "c"]);
   });
 
   test("appends rows at the end of their own todo", async () => {

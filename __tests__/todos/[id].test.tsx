@@ -56,7 +56,6 @@ function mockItems(overrides: Partial<ReturnType<typeof useTodoItems>> = {}) {
     isLoading: false,
     addTodoItem: jest.fn(),
     addTodoHeader: jest.fn(),
-    ensureFirstHeader: jest.fn(),
     moveTodoItem: jest.fn(),
     deleteTodoItems: jest.fn(),
     ...overrides,
@@ -83,30 +82,45 @@ describe("<TodoDetails />", () => {
     mockItems();
   });
 
-  test("adding todo items", async () => {
+  test("adding the first item adds a header before it", async () => {
     const addTodoItem = jest.fn();
-    mockItems({ addTodoItem });
+    const addTodoHeader = jest.fn();
+    mockItems({ addTodoItem, addTodoHeader });
 
     const user = setupUser();
     await renderApp("/todos/1");
     expect(screen.queryAllByTestId("todo-item-content")).toHaveLength(0);
+    expect(addTodoHeader).not.toHaveBeenCalled();
 
     await user.type(screen.getByTestId("text-submitter-input"), "todo 1");
     await user.press(screen.getByTestId("text-submitter-btn-submit"));
 
+    expect(addTodoHeader).toHaveBeenCalledWith(1);
     expect(addTodoItem).toHaveBeenCalledWith({
       todoId: 1,
       content: "todo 1",
     });
   });
 
-  test("ensures the first header exists when there are no items", async () => {
-    const ensureFirstHeader = jest.fn();
-    mockItems({ ensureFirstHeader });
+  test("adding to a non-empty list adds only the item", async () => {
+    const addTodoItem = jest.fn();
+    const addTodoHeader = jest.fn();
+    mockItems({
+      fetchedItems: [header(1, 0), item(2, "todo 1")],
+      addTodoItem,
+      addTodoHeader,
+    });
 
+    const user = setupUser();
     await renderApp("/todos/1");
+    await user.type(screen.getByTestId("text-submitter-input"), "todo 2");
+    await user.press(screen.getByTestId("text-submitter-btn-submit"));
 
-    expect(ensureFirstHeader).toHaveBeenCalledWith(1);
+    expect(addTodoItem).toHaveBeenCalledWith({
+      todoId: 1,
+      content: "todo 2",
+    });
+    expect(addTodoHeader).not.toHaveBeenCalled();
   });
 
   test("adding a header", async () => {

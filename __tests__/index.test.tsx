@@ -29,7 +29,6 @@ describe("<Index />", () => {
       isLoading: false,
       addTodoItem: jest.fn(),
       addTodoHeader: jest.fn(),
-      ensureFirstHeader: jest.fn(),
       moveTodoItem: jest.fn(),
       deleteTodoItems: jest.fn(),
     });
