@@ -56,13 +56,14 @@ const NAV_CARD_STYLES = {
 } as const;
 
 interface NavCardProps {
+  testID: string;
   text: string;
   pathname: "/" | "/reminders";
   icon: ReactNode;
   onNavigate: () => void;
 }
 
-function NavCard({ text, pathname, icon, onNavigate }: NavCardProps) {
+function NavCard({ testID, text, pathname, icon, onNavigate }: NavCardProps) {
   const actualPathname = usePathname();
   const isCurrent = pathname === actualPathname;
   const navCardStyles = NAV_CARD_STYLES[isCurrent ? "current" : "available"];
@@ -79,6 +80,7 @@ function NavCard({ text, pathname, icon, onNavigate }: NavCardProps) {
       asChild
     >
       <AppPressable
+        testID={testID}
         accessibilityRole="link"
         accessibilityLabel="TodosNav"
         accessibilityState={{ disabled: isCurrent }}
@@ -125,6 +127,7 @@ export default function AppStack({
         headerLeft: ({ canGoBack }) =>
           canGoBack ? (
             <AppPressable
+              testID="stack-btn-back"
               accessibilityRole="button"
               accessibilityLabel="Go back"
               onPress={() => router.back()}
@@ -135,6 +138,7 @@ export default function AppStack({
           ) : (
             <>
               <AppPressable
+                testID="stack-btn-menu"
                 accessibilityRole="button"
                 accessibilityLabel="Menu"
                 onPress={() => setMenuModalOpen(true)}
@@ -150,6 +154,7 @@ export default function AppStack({
               >
                 <View className="flex-1 flex-row bg-slate-950/80">
                   <View
+                    testID="nav-view-menu"
                     className="h-full w-3/4 border-r border-slate-600 bg-slate-800 px-4"
                     style={{ paddingTop: insets.top }}
                   >
@@ -158,6 +163,7 @@ export default function AppStack({
                         Navigation
                       </AppText>
                       <AppPressable
+                        testID="nav-btn-close"
                         accessibilityRole="button"
                         accessibilityLabel="Close menu"
                         onPress={() => setMenuModalOpen(false)}
@@ -167,16 +173,18 @@ export default function AppStack({
                       </AppPressable>
                     </View>
                     <NavCard
+                      testID="nav-card-todos"
                       text="Todos"
                       pathname="/"
                       onNavigate={() => setMenuModalOpen(false)}
                       icon={<SquareCheckBigIcon className="text-sky-400" />}
                     />
                     <NavCard
+                      testID="nav-card-reminders"
                       text="Reminders"
                       pathname="/reminders"
                       onNavigate={() => setMenuModalOpen(false)}
-                      icon={<BellRingIcon className="text-amber-400" />}
+                      icon={<BellRingIcon className="text-amber-500" />}
                     />
                   </View>
                 </View>
