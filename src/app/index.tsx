@@ -7,26 +7,39 @@ import { useNavigation } from "expo-router";
 import { useLayoutEffect } from "react";
 import { SquareCheckBigIcon } from "lucide-nativewind";
 import EmptyRow from "@/components/ui/EmptyRow";
+import { cn } from "@/utils/cn";
+
+const PILL_STYLES = {
+  active: { border: "border-sky-400", text: "text-sky-400" },
+  disabled: { border: "border-slate-700", text: "text-slate-400" },
+} as const;
 
 export default function Index() {
   const { fetchedTodos, headersByTodoId, addTodo, isLoading } = useTodos();
   const navigation = useNavigation();
+  const pillStyles =
+    PILL_STYLES[fetchedTodos.length > 0 ? "active" : "disabled"];
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <View className="flex-row items-center rounded-full border border-sky-400 bg-slate-800 px-2 py-1">
+        <View
+          className={cn(
+            "flex-row items-center rounded-full border bg-slate-800 px-2 py-1",
+            pillStyles.border,
+          )}
+        >
           <SquareCheckBigIcon
-            className="mr-1 size-4 text-sky-400"
+            className={cn("mr-1 size-4", pillStyles.text)}
             strokeWidth={2.5}
           />
-          <Text className="font-semibold text-sky-400">
+          <Text className={cn("font-semibold", pillStyles.text)}>
             {fetchedTodos.length} lists
           </Text>
         </View>
       ),
     });
-  }, [navigation, fetchedTodos]);
+  }, [navigation, fetchedTodos, pillStyles]);
 
   return (
     <>

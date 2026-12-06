@@ -21,6 +21,10 @@ const TIME_INPUT_STYLES = {
   active: { input: "text-slate-100" },
   disabled: { input: "text-red-400" },
 } as const;
+const PILL_STYLES = {
+  active: { border: "border-amber-500", text: "text-amber-500" },
+  disabled: { border: "border-slate-700", text: "text-slate-400" },
+} as const;
 const SUBMIT_BUTTON_STYLES = {
   active: {
     button: "border-amber-500",
@@ -36,6 +40,8 @@ export default function Reminders() {
   const { fetchedReminders, addReminder, deleteReminder, isLoading } =
     useReminders();
   const navigation = useNavigation();
+  const pillStyles =
+    PILL_STYLES[fetchedReminders.length > 0 ? "active" : "disabled"];
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [isTimeValid, setIsTimeValid] = useState(false);
@@ -44,18 +50,23 @@ export default function Reminders() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <View className="flex-row items-center rounded-full border border-amber-500 bg-slate-800 px-2 py-1">
+        <View
+          className={cn(
+            "flex-row items-center rounded-full border bg-slate-800 px-2 py-1",
+            pillStyles.border,
+          )}
+        >
           <BellRingIcon
-            className="mr-1 size-4 text-amber-500"
+            className={cn("mr-1 size-4", pillStyles.text)}
             strokeWidth={2.5}
           />
-          <Text className="font-semibold text-amber-500">
+          <Text className={cn("font-semibold", pillStyles.text)}>
             {fetchedReminders.length} daily
           </Text>
         </View>
       ),
     });
-  }, [navigation, fetchedReminders]);
+  }, [navigation, fetchedReminders, pillStyles]);
 
   const handleChangeText = (input: string) => {
     let formatted = input;
