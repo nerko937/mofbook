@@ -12,7 +12,7 @@ import { SURFACE_CLASSES } from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
 import TodoListRow from "@/components/todo-details/TodoListRow";
 import HeaderRight from "@/components/todo-details/HeaderRight";
-import TodoDelConfirmationModal from "@/components/todo-details/TodoDelConfirmationModal";
+import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
 import { parseId } from "@/utils/parse-id";
 import ReorderableList, {
   type ReorderableListReorderEvent,
@@ -193,9 +193,9 @@ function TodoDetails({ todoId }: { todoId: number }) {
         </AppPressable>
       </View>
 
-      <TodoDelConfirmationModal
+      <DeleteConfirmationModal
         visible={deleteModalOpen}
-        todoName={todoName}
+        name={todoName}
         onConfirmation={async () => {
           await deleteTodo(todoId);
           setDeleteModalOpen(false);

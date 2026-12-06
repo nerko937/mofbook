@@ -286,11 +286,11 @@ describe("<TodoDetails />", () => {
       screen.getByTestId("delete-todo-btn-modal-opn"),
     );
     await user.press(openDeleteModal);
-    await user.press(screen.getByTestId("todo-del-conf-btn-dismiss"));
+    await user.press(screen.getByTestId("delconf-btn-dismiss"));
     expect(deleteTodo).not.toHaveBeenCalled();
 
     await user.press(openDeleteModal);
-    await user.press(screen.getByTestId("todo-del-conf-btn-confirm"));
+    await user.press(screen.getByTestId("delconf-btn-confirm"));
     expect(deleteTodo).toHaveBeenCalledWith(1);
     expect(screen).toHavePathname("/");
   });

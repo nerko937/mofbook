@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { View, Text } from "react-native";
 import { TrashIcon } from "lucide-nativewind";
 import type { Reminder } from "@/db/schema";
 import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import Card from "@/components/ui/Card";
+import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
 import { getGroupBgClass, getGroupTextClass } from "@/group-colors";
 import { cn } from "@/utils/cn";
 
@@ -15,6 +17,8 @@ type ReminderRowProps = {
 const pad = (value: number) => value.toString().padStart(2, "0");
 
 export default function ReminderRow({ reminder, onDelete }: ReminderRowProps) {
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+
   return (
     <Card testID="reminder-row" className="my-1.5 flex-row items-center p-3">
       <View
@@ -42,10 +46,20 @@ export default function ReminderRow({ reminder, onDelete }: ReminderRowProps) {
         className="rounded-xl border border-slate-600 bg-slate-700 p-2"
         accessibilityRole="button"
         accessibilityLabel="Delete reminder"
-        onPress={() => onDelete(reminder.id)}
+        onPress={() => setDeleteModalOpen(true)}
       >
         <TrashIcon className="text-slate-300" />
       </AppPressable>
+
+      <DeleteConfirmationModal
+        visible={deleteModalOpen}
+        name={reminder.title}
+        onConfirmation={() => {
+          onDelete(reminder.id);
+          setDeleteModalOpen(false);
+        }}
+        onDismiss={() => setDeleteModalOpen(false)}
+      />
     </Card>
   );
 }

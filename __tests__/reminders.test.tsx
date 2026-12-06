@@ -78,7 +78,13 @@ describe("<Reminders />", () => {
 
     const user = setupUser();
     await renderApp("/reminders");
-    await user.press(screen.getByTestId("reminder-btn-delete"));
+    const openDeleteModal = screen.getByTestId("reminder-btn-delete");
+    await user.press(openDeleteModal);
+    await user.press(screen.getByTestId("delconf-btn-dismiss"));
+    expect(deleteReminder).not.toHaveBeenCalled();
+
+    await user.press(openDeleteModal);
+    await user.press(screen.getByTestId("delconf-btn-confirm"));
     expect(deleteReminder).toHaveBeenCalledWith(42);
   });
 
