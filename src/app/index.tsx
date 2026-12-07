@@ -4,7 +4,7 @@ import TextSubmitter from "@/components/ui/TextSubmitter";
 import TodoRow from "@/components/index/TodoRow";
 import { useNavigation } from "expo-router";
 import { useLayoutEffect } from "react";
-import { SquareCheckBigIcon } from "lucide-nativewind";
+import { TODOS_ICON } from "@/components/layout/NavMenu";
 import EmptyRow from "@/components/ui/EmptyRow";
 import LoadingView from "@/components/ui/LoadingView";
 import BottomBar from "@/components/ui/BottomBar";
@@ -18,7 +18,7 @@ export default function Index() {
     navigation.setOptions({
       headerRight: () => (
         <HeaderPill
-          icon={SquareCheckBigIcon}
+          icon={TODOS_ICON}
           label={`${fetchedTodos.length} lists`}
           active={fetchedTodos.length > 0}
           tone="sky"
@@ -42,7 +42,7 @@ export default function Index() {
           )}
           ListEmptyComponent={
             <EmptyRow
-              icon={SquareCheckBigIcon}
+              icon={TODOS_ICON}
               title="No todo lists yet"
               description="Enter a name below to create your first list"
             />

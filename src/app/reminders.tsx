@@ -1,7 +1,8 @@
 import { View, TextInput, FlatList } from "react-native";
 import { useLayoutEffect, useState } from "react";
 import { useNavigation } from "expo-router";
-import { BellRingIcon, CalendarClockIcon, PlusIcon } from "lucide-nativewind";
+import { CalendarClockIcon, PlusIcon } from "lucide-nativewind";
+import { REMINDERS_ICON } from "@/components/layout/NavMenu";
 import SubmitButton from "@/components/ui/SubmitButton";
 import HeaderPill from "@/components/ui/HeaderPill";
 import LoadingView from "@/components/ui/LoadingView";
@@ -32,7 +33,7 @@ export default function Reminders() {
     navigation.setOptions({
       headerRight: () => (
         <HeaderPill
-          icon={BellRingIcon}
+          icon={REMINDERS_ICON}
           label={`${reminderCount} daily`}
           active={reminderCount > 0}
           tone="amber"
