@@ -1,7 +1,7 @@
 import { FlatList } from "react-native";
 import { useTodos } from "@/hooks/todos";
 import TextSubmitter from "@/components/ui/TextSubmitter";
-import TodoRow from "@/components/index/TodoRow";
+import TodoRow from "@/components/todos/TodoRow";
 import { useNavigation } from "expo-router";
 import { useLayoutEffect } from "react";
 import { TODOS_ICON } from "@/components/layout/NavMenu";
@@ -19,7 +19,7 @@ export default function Index() {
       headerRight: () => (
         <HeaderPill
           icon={TODOS_ICON}
-          label={`${fetchedTodos.length} lists`}
+          label={`${fetchedTodos.length} ${fetchedTodos.length === 1 ? "list" : "lists"}`}
           active={fetchedTodos.length > 0}
           tone="sky"
         />

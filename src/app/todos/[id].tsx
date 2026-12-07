@@ -7,7 +7,7 @@ import { useTodoItems, useTodo } from "@/hooks/todos";
 import AppText from "@/components/ui/AppText";
 import TextSubmitter from "@/components/ui/TextSubmitter";
 import AppPressable from "@/components/ui/AppPressable";
-import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { SURFACE_CLASSES } from "@/styles/surface";
 import { cn } from "@/utils/cn";
 import TodoListRow from "@/components/todo-details/TodoListRow";
 import HeaderRight from "@/components/todo-details/HeaderRight";
@@ -74,7 +74,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
     const item = fetchedItems[from];
     const target = fetchedItems[to];
     if (!item || !target) return;
-    void moveTodoItem(item.id, target.id);
+    moveTodoItem(item.id, target.id);
   };
 
   const handleAddItem = async (text: string) => {

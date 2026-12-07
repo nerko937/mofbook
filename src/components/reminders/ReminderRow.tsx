@@ -6,7 +6,7 @@ import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import Card from "@/components/ui/Card";
 import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
-import { getItemBgClass, getItemTextClass } from "@/item-colors";
+import { getItemBgClass, getItemTextClass } from "@/styles/item-colors";
 import { cn } from "@/utils/cn";
 
 type ReminderRowProps = {

@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { TrashIcon, BroomIcon } from "lucide-nativewind";
 import AppPressable from "@/components/ui/AppPressable";
-import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { SURFACE_CLASSES } from "@/styles/surface";
 import { cn } from "@/utils/cn";
 
 type HeaderRightProps = {
@@ -41,6 +41,7 @@ const HeaderRight = ({
         <AppPressable
           testID="delete-items-btn-delete-checked"
           accessibilityRole="button"
+          accessibilityLabel="Delete checked items"
           accessibilityState={{ disabled: !hasSelection }}
           disabled={!hasSelection}
           className={cn(

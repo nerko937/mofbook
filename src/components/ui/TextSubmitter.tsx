@@ -2,7 +2,7 @@ import { View, TextInput } from "react-native";
 import { useState } from "react";
 import { ChevronUpIcon } from "lucide-nativewind";
 import SubmitButton from "@/components/ui/SubmitButton";
-import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { SURFACE_CLASSES } from "@/styles/surface";
 import { cn } from "@/utils/cn";
 
 type CommonSubmitterProps = {

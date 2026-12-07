@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { reminders } from "@/db/schema";
-import { pickRandomColorIndex } from "@/item-colors";
+import { pickColorIndex } from "@/styles/item-colors";
 
 export function getRemindersQuery() {
   return db
@@ -19,8 +19,7 @@ export async function addReminder(input: {
     .select({ colorIndex: reminders.colorIndex })
     .from(reminders);
   const usedIndexes = used.map(({ colorIndex }) => colorIndex);
-  const colorIndex =
-    pickRandomColorIndex(usedIndexes) ?? pickRandomColorIndex([]) ?? 0;
+  const colorIndex = pickColorIndex(usedIndexes);
 
   await db.insert(reminders).values({ ...input, colorIndex });
 }

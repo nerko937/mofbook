@@ -1,4 +1,4 @@
-import { ITEM_COLOR_COUNT, pickRandomColorIndex } from "@/item-colors";
+import { ITEM_COLOR_COUNT, pickRandomColorIndex } from "@/styles/item-colors";
 
 const allIndexes = Array.from({ length: ITEM_COLOR_COUNT }, (_, i) => i);
 

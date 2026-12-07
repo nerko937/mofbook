@@ -30,7 +30,7 @@ export default function RootLayout() {
 
   if (error) {
     return (
-      <View>
+      <View className="flex-1 bg-slate-900 p-5">
         <AppText>Database Error: {error.message}</AppText>
       </View>
     );

@@ -3,8 +3,8 @@ import { Link } from "expo-router";
 import type { Todo, TodoItem } from "@/db/schema";
 import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
-import { SURFACE_CLASSES } from "@/components/ui/Card";
-import { getItemBgClass } from "@/item-colors";
+import { SURFACE_CLASSES } from "@/styles/surface";
+import { getItemBgClass } from "@/styles/item-colors";
 import { cn } from "@/utils/cn";
 import { ChevronRightIcon } from "lucide-nativewind";
 
@@ -61,8 +61,10 @@ export default function TodoRow({ todo, headers }: TodoRowProps) {
         )}
       >
         <View>
-          <AppText className="flex-1 text-base">{todo.name}</AppText>
-          <AppText muted>{headers.length} sections</AppText>
+          <AppText className="text-base">{todo.name}</AppText>
+          <AppText muted>
+            {headers.length} {headers.length === 1 ? "section" : "sections"}
+          </AppText>
         </View>
         <View className="flex-row items-center gap-2">
           {groupCircles}

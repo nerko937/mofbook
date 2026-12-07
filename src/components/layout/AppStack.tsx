@@ -2,7 +2,7 @@ import { useState, type ComponentProps } from "react";
 import { View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { ChevronLeftIcon, MenuIcon } from "lucide-nativewind";
-import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { SURFACE_CLASSES } from "@/styles/surface";
 import AppPressable from "@/components/ui/AppPressable";
 import AppText from "@/components/ui/AppText";
 import ScreenContainer from "@/components/layout/ScreenContainer";

@@ -28,13 +28,14 @@ export default function DeleteConfirmationModal({
         <Card className="m-8 px-7 py-8">
           <AppText className="text-center text-4xl font-bold">{`Delete "${name}"?`}</AppText>
           <AppText muted className="my-3 text-center">
-            Are you sure you want to permamently remove this item?
+            Are you sure you want to permanently remove this item?
           </AppText>
           <View className="mt-2 flex-row justify-center gap-4">
             <AppPressable
               className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-red-700 p-4"
               testID="delconf-btn-confirm"
               accessibilityRole="button"
+              accessibilityLabel="Confirm delete"
               onPress={onConfirmation}
             >
               <TrashIcon className="text-slate-100" strokeWidth={1.5} />
@@ -44,6 +45,7 @@ export default function DeleteConfirmationModal({
               className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 p-4"
               testID="delconf-btn-dismiss"
               accessibilityRole="button"
+              accessibilityLabel="Cancel delete"
               onPress={onDismiss}
             >
               <XIcon className="text-slate-200" />

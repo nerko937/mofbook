@@ -29,6 +29,11 @@ export function pickRandomColorIndex(
   return free[Math.floor(Math.random() * free.length)];
 }
 
+/** Random color not in `taken`; once all are taken, any color may repeat. */
+export function pickColorIndex(taken: readonly number[]): number {
+  return pickRandomColorIndex(taken) ?? pickRandomColorIndex([]) ?? 0;
+}
+
 function getItemColorClasses(colorIndex: number) {
   return itemColorClassList[colorIndex] ?? itemColorClasses.red;
 }

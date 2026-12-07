@@ -5,7 +5,7 @@ import { getReorderableListProps } from "../helpers/reorderable-list-mock";
 import { header, item } from "../helpers/fixtures";
 import { mockTodo, mockTodoItems, mockTodos } from "../helpers/mock-todo-hooks";
 import { renderApp } from "../helpers/router";
-import { getItemBgClass } from "@/item-colors";
+import { getItemBgClass } from "@/styles/item-colors";
 
 jest.mock("@/hooks/todos", () => ({
   useTodos: jest.fn(),

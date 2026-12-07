@@ -2,7 +2,7 @@ import { View, TextInput } from "react-native";
 import { useState } from "react";
 import { PlusIcon } from "lucide-nativewind";
 import SubmitButton from "@/components/ui/SubmitButton";
-import { SURFACE_CLASSES } from "@/components/ui/Card";
+import { SURFACE_CLASSES } from "@/styles/surface";
 import { useTimeInput } from "@/components/reminders/use-time-input";
 import { cn } from "@/utils/cn";
 

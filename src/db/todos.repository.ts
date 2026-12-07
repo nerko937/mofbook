@@ -1,7 +1,7 @@
 import { and, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { todos, todoItems } from "@/db/schema";
-import { pickRandomColorIndex } from "@/item-colors";
+import { pickColorIndex } from "@/styles/item-colors";
 
 export function getTodosQuery() {
   return db.select().from(todos).orderBy(todos.createdAt);
@@ -56,8 +56,7 @@ export async function addTodoHeader(todoId: number): Promise<void> {
     .from(todoItems)
     .where(and(eq(todoItems.todoId, todoId), eq(todoItems.kind, "header")));
   const usedIndexes = used.flatMap(({ colorIndex }) => colorIndex ?? []);
-  const colorIndex =
-    pickRandomColorIndex(usedIndexes) ?? pickRandomColorIndex([]) ?? 0;
+  const colorIndex = pickColorIndex(usedIndexes);
 
   await db.insert(todoItems).values({
     todoId,
@@ -67,10 +66,7 @@ export async function addTodoHeader(todoId: number): Promise<void> {
   });
 }
 
-export async function moveTodoItem(
-  itemId: number,
-  targetId: number,
-): Promise<void> {
+export function moveTodoItem(itemId: number, targetId: number): void {
   db.transaction((tx) => {
     const rows = new Map(
       tx
