@@ -83,9 +83,9 @@ const WarningNotifications = ({ testID }: StatusRowProps) => (
     <AppPressable
       testID="status-btn-notifications-enable"
       accessibilityRole="button"
-      accessibilityLabel="Submit"
+      accessibilityLabel="Turn on notifications"
       className="my-1 flex-row items-center rounded-xl border border-sky-400 bg-sky-400/10 px-3"
-      onPress={Linking.openSettings}
+      onPress={() => Linking.openSettings()}
     >
       <AppText className="text-sky-400">Turn On</AppText>
     </AppPressable>
@@ -114,7 +114,7 @@ const WarningNagAlerts = ({ testID }: StatusRowProps) => (
     </View>
     <AppPressable
       accessibilityRole="button"
-      accessibilityLabel="Submit"
+      accessibilityLabel="Restore follow-up alerts"
       className="my-1 flex-row items-center rounded-xl border border-amber-500 bg-amber-500/10 px-3"
       onPress={() => {}}
     >
@@ -141,15 +141,22 @@ type StatusCardProps = {
 
 type Status = "ok" | "warning" | "standBy";
 
+function getStatus(isStandBy: boolean, granted: boolean): Status {
+  if (isStandBy) return "standBy";
+  if (!granted) return "warning";
+  return "ok";
+}
+
 export default function StatusCard({ isStandBy }: StatusCardProps) {
   const [notificationsGranted, setNotificationsGranted] = useState(true);
   useEffect(() => {
     const refresh = async () => {
-      setNotificationsGranted((await getPermissionsAsync()).granted);
-    };
-    (async () => {
       const perm = await getPermissionsAsync();
       setNotificationsGranted(perm.granted);
+      return perm;
+    };
+    (async () => {
+      const perm = await refresh();
       if (!perm.granted && perm.canAskAgain) {
         setNotificationsGranted((await requestPermissionsAsync()).granted);
       }
@@ -159,8 +166,7 @@ export default function StatusCard({ isStandBy }: StatusCardProps) {
     });
     return () => sub.remove();
   }, []);
-  let status: Status = notificationsGranted ? "ok" : "warning";
-  status = isStandBy ? "standBy" : status;
+  const status = getStatus(isStandBy, notificationsGranted);
   const cardStyles = CARD_STYLES[status];
   const mainText = MAIN_TEXT[status];
   const MainIcon = MAIN_ICON[status];
