@@ -4,6 +4,7 @@ import { ChevronUpIcon } from "lucide-nativewind";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { SURFACE_CLASSES } from "@/styles/surface";
 import { cn } from "@/utils/cn";
+import colors from "tailwindcss/colors";
 
 type CommonSubmitterProps = {
   externalHandler: (text: string) => Promise<void>;
@@ -32,6 +33,7 @@ export default function TextSubmitter({
           SURFACE_CLASSES,
           "flex-1 pl-3 text-slate-100 placeholder:text-slate-400",
         )}
+        cursorColor={colors.sky[400]}
         value={text}
         onChangeText={setText}
         onSubmitEditing={internalHandler}

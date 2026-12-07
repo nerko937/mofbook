@@ -5,6 +5,7 @@ import SubmitButton from "@/components/ui/SubmitButton";
 import { SURFACE_CLASSES } from "@/styles/surface";
 import { useTimeInput } from "@/components/reminders/use-time-input";
 import { cn } from "@/utils/cn";
+import colors from "tailwindcss/colors";
 
 const TIME_INPUT_STYLES = {
   active: { input: "text-slate-100" },
@@ -47,6 +48,7 @@ export default function ReminderForm({ onSubmit }: ReminderFormProps) {
           SURFACE_CLASSES,
           "flex-1 pl-3 text-slate-100 placeholder:text-slate-400",
         )}
+        cursorColor={colors.amber[500]}
         value={title}
         onChangeText={setTitle}
         placeholder="Reminder title..."
@@ -58,6 +60,7 @@ export default function ReminderForm({ onSubmit }: ReminderFormProps) {
           "ml-2 w-16 px-2 placeholder:text-slate-400",
           timeInputStyles.input,
         )}
+        cursorColor={colors.amber[500]}
         value={time}
         onChangeText={onChangeText}
         onSubmitEditing={handleSubmit}
