@@ -1,19 +1,14 @@
 import { and, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { todos, todoItems, type Todo } from "@/db/schema";
+import { todos, todoItems } from "@/db/schema";
 import { pickRandomColorIndex } from "@/item-colors";
 
 export function getTodosQuery() {
   return db.select().from(todos).orderBy(todos.createdAt);
 }
 
-export async function getTodo(todoId: number): Promise<Todo | undefined> {
-  const [todo] = await db
-    .select()
-    .from(todos)
-    .where(eq(todos.id, todoId))
-    .limit(1);
-  return todo;
+export function getTodoQuery(todoId: number) {
+  return db.select().from(todos).where(eq(todos.id, todoId)).limit(1);
 }
 
 export async function addTodo(name: string): Promise<void> {

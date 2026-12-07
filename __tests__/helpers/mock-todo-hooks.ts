@@ -21,7 +21,7 @@ export function mockTodos(overrides: Overrides<typeof useTodos> = {}) {
 
 export function mockTodo(overrides: Overrides<typeof useTodo> = {}) {
   jest.mocked(useTodo).mockReturnValue({
-    getTodo: jest.fn().mockResolvedValue(makeTodo()),
+    todo: makeTodo(),
     deleteTodo: jest.fn(),
     ...overrides,
   });

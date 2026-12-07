@@ -39,7 +39,7 @@ describe("<Index />", () => {
         [42, [header(1, 0, { todoId: 42 }), header(2, 1, { todoId: 42 })]],
       ]),
     });
-    mockTodo({ getTodo: jest.fn().mockResolvedValue(todo) });
+    mockTodo({ todo });
 
     const user = userEvent.setup();
     await renderApp("/");

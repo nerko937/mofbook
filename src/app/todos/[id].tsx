@@ -1,6 +1,6 @@
-import { Keyboard, View, type FlatList } from "react-native";
+import { View, type FlatList } from "react-native";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useLayoutEffect, useRef } from "react";
 import { ListPlusIcon, MinusIcon } from "lucide-nativewind";
 import type { TodoItem } from "@/db/schema";
 import { useTodoItems, useTodo } from "@/hooks/todos";
@@ -11,6 +11,8 @@ import { SURFACE_CLASSES } from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
 import TodoListRow from "@/components/todo-details/TodoListRow";
 import HeaderRight from "@/components/todo-details/HeaderRight";
+import { useCheckedIds } from "@/components/todo-details/use-checked-ids";
+import { useScrollToEndOnAdd } from "@/components/todo-details/use-scroll-to-end-on-add";
 import DeleteConfirmationModal from "@/components/ui/DeleteConfirmationModal";
 import { parseId } from "@/utils/parse-id";
 import ReorderableList, {
@@ -33,7 +35,7 @@ export default function TodoDetailsScreen() {
 
 function TodoDetails({ todoId }: { todoId: number }) {
   const navigation = useNavigation();
-  const { getTodo, deleteTodo } = useTodo();
+  const { todo, deleteTodo } = useTodo(todoId);
   const {
     fetchedItems,
     isLoading,
@@ -43,18 +45,14 @@ function TodoDetails({ todoId }: { todoId: number }) {
     deleteTodoItems,
   } = useTodoItems(todoId);
 
-  const [checkedIds, setCheckedIds] = useState<Set<number>>(() => new Set());
+  const { checkedIds, toggleRow, toggleHeader, clear } = useCheckedIds();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [todoName, setTodoName] = useState<string>("");
+  const listRef = useRef<FlatList<TodoItem>>(null);
+  const onContentSizeChange = useScrollToEndOnAdd(listRef, fetchedItems.length);
 
-  useEffect(() => {
-    void (async () => {
-      const todo = await getTodo(todoId);
-      if (!todo) throw new Error("Todo not exist.");
-      setTodoName(todo.name);
-      navigation.setOptions({ title: todo.name });
-    })();
-  }, [todoId, getTodo, navigation]);
+  useLayoutEffect(() => {
+    navigation.setOptions({ title: todo?.name ?? "" });
+  }, [navigation, todo?.name]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -63,64 +61,13 @@ function TodoDetails({ todoId }: { todoId: number }) {
           selectedCount={checkedIds.size}
           onDeleteSelected={async () => {
             await deleteTodoItems([...checkedIds]);
-            setCheckedIds(new Set());
+            clear();
           }}
           onDeleteTodo={() => setDeleteModalOpen(true)}
         />
       ),
     });
-  }, [checkedIds, deleteTodoItems, navigation]);
-
-  const toggleRow = (id: number) => {
-    setCheckedIds((prev) => {
-      const result = new Set(prev);
-      if (prev.has(id)) result.delete(id);
-      else result.add(id);
-      return result;
-    });
-  };
-
-  // A header's group is the header itself plus every row below it up to the
-  // next header (or the end of the list). The whole group follows the
-  // header's new state.
-  const toggleHeader = (id: number) => {
-    const headerIndex = fetchedItems.findIndex((row) => row.id === id);
-    if (headerIndex === -1) return;
-
-    const groupIds: number[] = [];
-    for (const row of fetchedItems.slice(headerIndex)) {
-      if (groupIds.length > 0 && row.kind === "header") break;
-      groupIds.push(row.id);
-    }
-
-    setCheckedIds((prev) => {
-      const result = new Set(prev);
-      const shouldCheck = !prev.has(id);
-      for (const groupId of groupIds) {
-        if (shouldCheck) result.add(groupId);
-        else result.delete(groupId);
-      }
-      return result;
-    });
-  };
-
-  const listRef = useRef<FlatList<TodoItem>>(null);
-  const scrollToEndOnNextResize = useRef(false);
-  const prevRowCount = useRef(fetchedItems.length);
-
-  useEffect(() => {
-    if (fetchedItems.length > prevRowCount.current) {
-      scrollToEndOnNextResize.current = true;
-    }
-    prevRowCount.current = fetchedItems.length;
-  }, [fetchedItems.length]);
-
-  useEffect(() => {
-    const subscription = Keyboard.addListener("keyboardDidShow", () =>
-      listRef.current?.scrollToEnd({ animated: true }),
-    );
-    return () => subscription.remove();
-  }, []);
+  }, [checkedIds, clear, deleteTodoItems, navigation]);
 
   const handleReorder = ({ from, to }: ReorderableListReorderEvent) => {
     if (from === to) return;
@@ -144,11 +91,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
         <ReorderableList
           ref={listRef}
           data={fetchedItems}
-          onContentSizeChange={() => {
-            if (!scrollToEndOnNextResize.current) return;
-            scrollToEndOnNextResize.current = false;
-            listRef.current?.scrollToEnd({ animated: true });
-          }}
+          onContentSizeChange={onContentSizeChange}
           keyExtractor={(row) => row.id.toString()}
           onReorder={handleReorder}
           extraData={checkedIds}
@@ -166,7 +109,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
               row={row}
               checkedIds={checkedIds}
               onToggleRow={toggleRow}
-              onToggleHeader={toggleHeader}
+              onToggleHeader={(id) => toggleHeader(fetchedItems, id)}
             />
           )}
           initialNumToRender={15}
@@ -194,7 +137,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
 
       <DeleteConfirmationModal
         visible={deleteModalOpen}
-        name={todoName}
+        name={todo?.name ?? ""}
         onConfirmation={async () => {
           await deleteTodo(todoId);
           setDeleteModalOpen(false);

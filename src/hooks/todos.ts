@@ -8,7 +8,7 @@ import {
   getAllHeadersQuery,
   getTodoItemsQuery,
   getTodosQuery,
-  getTodo,
+  getTodoQuery,
   deleteTodoItems,
   deleteTodo,
 } from "@/db/todos.repository";
@@ -17,9 +17,11 @@ const NO_TODOS: never[] = [];
 const NO_HEADERS: never[] = [];
 const NO_ITEMS: never[] = [];
 
-export function useTodo() {
+export function useTodo(todoId: number) {
+  const { data } = useLiveQuery(getTodoQuery(todoId), [todoId]);
+
   return {
-    getTodo,
+    todo: data?.[0],
     deleteTodo,
   };
 }
