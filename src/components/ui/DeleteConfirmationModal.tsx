@@ -1,4 +1,4 @@
-import { View, Modal, Text } from "react-native";
+import { View, Modal } from "react-native";
 import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import Card from "@/components/ui/Card";
@@ -27,7 +27,7 @@ export default function DeleteConfirmationModal({
       <View className="flex-1 justify-center bg-slate-950/80">
         <Card className="m-8 px-7 py-8">
           <AppText className="text-center text-4xl font-bold">{`Delete "${name}"?`}</AppText>
-          <AppText className="my-3 text-center text-slate-400">
+          <AppText muted className="my-3 text-center">
             Are you sure you want to permamently remove this item?
           </AppText>
           <View className="mt-2 flex-row justify-center gap-4">
@@ -38,7 +38,7 @@ export default function DeleteConfirmationModal({
               onPress={onConfirmation}
             >
               <TrashIcon className="text-slate-100" strokeWidth={1.5} />
-              <Text className="text-slate-100">Yes, Delete</Text>
+              <AppText>Yes, Delete</AppText>
             </AppPressable>
             <AppPressable
               className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 p-4"
@@ -47,7 +47,7 @@ export default function DeleteConfirmationModal({
               onPress={onDismiss}
             >
               <XIcon className="text-slate-200" />
-              <Text className="text-slate-200">Cancel</Text>
+              <AppText className="text-slate-200">Cancel</AppText>
             </AppPressable>
           </View>
         </Card>

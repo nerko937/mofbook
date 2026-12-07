@@ -1,7 +1,7 @@
 import { type ElementType } from "react";
 import AppText from "@/components/ui/AppText";
 import Card from "@/components/ui/Card";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 
 type EmptyRowProps = {
   icon: ElementType<{ className?: string }>;
@@ -20,7 +20,9 @@ export default function EmptyRow({
         <Component className="text-slate-400" />
       </View>
       <AppText className="text-lg font-bold">{title}</AppText>
-      <Text className="text-center text-slate-400">{description}</Text>
+      <AppText muted className="text-center">
+        {description}
+      </AppText>
     </Card>
   );
 }

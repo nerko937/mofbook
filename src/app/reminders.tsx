@@ -1,19 +1,15 @@
-import {
-  View,
-  TextInput,
-  ActivityIndicator,
-  FlatList,
-  Text,
-} from "react-native";
+import { View, TextInput, FlatList } from "react-native";
 import { useLayoutEffect, useState } from "react";
 import { useNavigation } from "expo-router";
 import { BellRingIcon, CalendarClockIcon, PlusIcon } from "lucide-nativewind";
-import AppPressable from "@/components/ui/AppPressable";
+import SubmitButton from "@/components/ui/SubmitButton";
+import HeaderPill from "@/components/ui/HeaderPill";
+import LoadingView from "@/components/ui/LoadingView";
+import BottomBar from "@/components/ui/BottomBar";
 import ReminderRow from "@/components/reminders/ReminderRow";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
 import { useReminders } from "@/hooks/reminders";
 import { cn } from "@/utils/cn";
-import colors from "tailwindcss/colors";
 import StatusCard from "@/components/reminders/StatusCard";
 import EmptyRow from "@/components/ui/EmptyRow";
 
@@ -21,27 +17,12 @@ const TIME_INPUT_STYLES = {
   active: { input: "text-slate-100" },
   disabled: { input: "text-red-400" },
 } as const;
-const PILL_STYLES = {
-  active: { border: "border-amber-500", text: "text-amber-500" },
-  disabled: { border: "border-slate-700", text: "text-slate-400" },
-} as const;
-const SUBMIT_BUTTON_STYLES = {
-  active: {
-    button: "border-amber-500",
-    icon: "text-amber-500",
-  },
-  disabled: {
-    button: "border-slate-700",
-    icon: "text-slate-700",
-  },
-} as const;
 
 export default function Reminders() {
   const { fetchedReminders, addReminder, deleteReminder, isLoading } =
     useReminders();
   const navigation = useNavigation();
   const reminderCount = fetchedReminders.length;
-  const pillStyles = PILL_STYLES[reminderCount > 0 ? "active" : "disabled"];
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [isTimeValid, setIsTimeValid] = useState(false);
@@ -50,23 +31,15 @@ export default function Reminders() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <View
-          className={cn(
-            "flex-row items-center rounded-full border bg-slate-800 px-2 py-1",
-            pillStyles.border,
-          )}
-        >
-          <BellRingIcon
-            className={cn("mr-1 size-4", pillStyles.text)}
-            strokeWidth={2.5}
-          />
-          <Text className={cn("font-semibold", pillStyles.text)}>
-            {reminderCount} daily
-          </Text>
-        </View>
+        <HeaderPill
+          icon={BellRingIcon}
+          label={`${reminderCount} daily`}
+          active={reminderCount > 0}
+          tone="amber"
+        />
       ),
     });
-  }, [navigation, reminderCount, pillStyles]);
+  }, [navigation, reminderCount]);
 
   const handleChangeText = (input: string) => {
     let formatted = input;
@@ -107,15 +80,11 @@ export default function Reminders() {
 
   const timeInputStyles =
     TIME_INPUT_STYLES[isTimeValid ? "active" : "disabled"];
-  const submitButtonStyles =
-    SUBMIT_BUTTON_STYLES[canSubmit ? "active" : "disabled"];
 
   return (
     <>
       {isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={colors.slate[600]} />
-        </View>
+        <LoadingView />
       ) : (
         <FlatList
           data={fetchedReminders}
@@ -137,7 +106,7 @@ export default function Reminders() {
           initialNumToRender={15}
         />
       )}
-      <View className="border-t border-slate-700 px-5 pt-2">
+      <BottomBar>
         <View className="flex-row items-stretch justify-between">
           <TextInput
             testID="reminder-title-input"
@@ -163,22 +132,15 @@ export default function Reminders() {
             keyboardType="number-pad"
             maxLength={5}
           />
-          <AppPressable
+          <SubmitButton
             testID="reminder-btn-submit"
-            accessibilityRole="button"
-            accessibilityLabel="Submit"
-            accessibilityState={{ disabled: !canSubmit }}
+            icon={PlusIcon}
+            tone="amber"
             disabled={!canSubmit}
-            className={cn(
-              "ml-2 rounded-xl border bg-slate-800 p-2",
-              submitButtonStyles.button,
-            )}
             onPress={handleSubmit}
-          >
-            <PlusIcon className={submitButtonStyles.icon} />
-          </AppPressable>
+          />
         </View>
-      </View>
+      </BottomBar>
     </>
   );
 }

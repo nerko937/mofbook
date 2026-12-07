@@ -1,7 +1,7 @@
 import { View, TextInput } from "react-native";
 import { useState } from "react";
 import { ChevronUpIcon } from "lucide-nativewind";
-import AppPressable from "@/components/ui/AppPressable";
+import SubmitButton from "@/components/ui/SubmitButton";
 import { SURFACE_CLASSES } from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
 
@@ -10,18 +10,12 @@ type CommonSubmitterProps = {
   placeholder: string;
 };
 
-const SUBMIT_BUTTON_STYLES = {
-  active: { button: "border-sky-400", icon: "text-sky-400" },
-  disabled: { button: "border-slate-700", icon: "text-slate-700" },
-} as const;
-
 export default function TextSubmitter({
   externalHandler,
   placeholder,
 }: CommonSubmitterProps) {
   const [text, setText] = useState("");
   const isEmpty = text.trim() === "";
-  const submitStyles = SUBMIT_BUTTON_STYLES[isEmpty ? "disabled" : "active"];
 
   const internalHandler = async () => {
     const trimmed = text.trim();
@@ -43,20 +37,13 @@ export default function TextSubmitter({
         onSubmitEditing={internalHandler}
         placeholder={placeholder}
       />
-      <AppPressable
+      <SubmitButton
         testID="text-submitter-btn-submit"
-        accessibilityRole="button"
-        accessibilityLabel="Submit"
-        accessibilityState={{ disabled: isEmpty }}
+        icon={ChevronUpIcon}
+        tone="sky"
         disabled={isEmpty}
-        className={cn(
-          "ml-2 rounded-xl border bg-slate-800 p-2",
-          submitStyles.button,
-        )}
         onPress={internalHandler}
-      >
-        <ChevronUpIcon className={submitStyles.icon} />
-      </AppPressable>
+      />
     </View>
   );
 }

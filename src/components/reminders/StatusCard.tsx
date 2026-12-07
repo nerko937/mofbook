@@ -10,7 +10,7 @@ import {
   BellOffIcon,
   CircleExclamationPointIcon,
 } from "lucide-nativewind";
-import { View, Text, Linking, AppState } from "react-native";
+import { View, Linking, AppState } from "react-native";
 import AppPressable from "@/components/ui/AppPressable";
 import {
   getPermissionsAsync,
@@ -66,7 +66,7 @@ const OkNotifications = ({ testID }: StatusRowProps) => (
     <AppText className="font-light">App notifications</AppText>
     <View className="flex-row items-center gap-1">
       <CircleCheckIcon className={cn("size-5 text-emerald-500")} />
-      <Text className={cn("text-sm text-emerald-500")}>Enabled</Text>
+      <AppText className="text-sm text-emerald-500">Enabled</AppText>
     </View>
   </View>
 );
@@ -77,7 +77,7 @@ const WarningNotifications = ({ testID }: StatusRowProps) => (
       <AppText className="font-light">App notifications</AppText>
       <View className="flex-row items-center gap-1">
         <BellOffIcon className="size-4 text-red-400" />
-        <Text className="text-red-400">Turned off</Text>
+        <AppText className="text-red-400">Turned off</AppText>
       </View>
     </View>
     <AppPressable
@@ -87,7 +87,7 @@ const WarningNotifications = ({ testID }: StatusRowProps) => (
       className="my-1 flex-row items-center rounded-xl border border-sky-400 bg-sky-400/10 px-3"
       onPress={Linking.openSettings}
     >
-      <Text className="text-sky-400">Turn On</Text>
+      <AppText className="text-sky-400">Turn On</AppText>
     </AppPressable>
   </View>
 );
@@ -97,7 +97,7 @@ const OkNagAlerts = ({ testID }: StatusRowProps) => (
     <AppText className="font-light">Follow-up alerts</AppText>
     <View className="flex-row items-center gap-1">
       <CircleCheckIcon className={cn("size-5 text-emerald-500")} />
-      <Text className={cn("text-sm text-emerald-500")}>Active</Text>
+      <AppText className="text-sm text-emerald-500">Active</AppText>
     </View>
   </View>
 );
@@ -109,7 +109,7 @@ const WarningNagAlerts = ({ testID }: StatusRowProps) => (
       <AppText className="font-light">Follow-up alerts</AppText>
       <View className="flex-row items-center gap-1">
         <CircleExclamationPointIcon className="size-4 text-amber-500" />
-        <Text className="text-amber-500">Needs restore</Text>
+        <AppText className="text-amber-500">Needs restore</AppText>
       </View>
     </View>
     <AppPressable
@@ -118,7 +118,7 @@ const WarningNagAlerts = ({ testID }: StatusRowProps) => (
       className="my-1 flex-row items-center rounded-xl border border-amber-500 bg-amber-500/10 px-3"
       onPress={() => {}}
     >
-      <Text className="text-amber-500">Restore</Text>
+      <AppText className="text-amber-500">Restore</AppText>
     </AppPressable>
   </View>
 );
@@ -128,7 +128,9 @@ const StandByNagAlerts = ({ testID }: StatusRowProps) => (
     <AppText className="font-light">Follow-up alerts</AppText>
     <View className="flex-row items-center gap-1">
       <CircleMinusIcon className={cn("size-5 text-slate-400")} />
-      <Text className={cn("text-sm text-slate-400")}>Standby</Text>
+      <AppText muted className="text-sm">
+        Standby
+      </AppText>
     </View>
   </View>
 );
@@ -175,7 +177,7 @@ export default function StatusCard({ isStandBy }: StatusCardProps) {
         </View>
         <View testID="status-card-maintext">
           <AppText className="text-lg font-bold">{mainText.title}</AppText>
-          <Text className="text-slate-400">{mainText.subtitle}</Text>
+          <AppText muted>{mainText.subtitle}</AppText>
         </View>
       </View>
       <View className="my-2 border-b border-slate-700" />

@@ -1,4 +1,4 @@
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import { Link } from "expo-router";
 import type { Todo, TodoItem } from "@/db/schema";
 import AppText from "@/components/ui/AppText";
@@ -62,7 +62,7 @@ export default function TodoRow({ todo, headers }: TodoRowProps) {
       >
         <View>
           <AppText className="flex-1 text-base">{todo.name}</AppText>
-          <Text className="text-slate-400">{headers.length} sections</Text>
+          <AppText muted>{headers.length} sections</AppText>
         </View>
         <View className="flex-row items-center gap-2">
           {groupCircles}

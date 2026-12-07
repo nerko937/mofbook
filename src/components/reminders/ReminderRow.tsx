@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import { TrashIcon } from "lucide-nativewind";
 import type { Reminder } from "@/db/schema";
 import AppText from "@/components/ui/AppText";
@@ -30,15 +30,15 @@ export default function ReminderRow({ reminder, onDelete }: ReminderRowProps) {
       <View className="flex-1">
         <AppText className="text-xl font-bold">{reminder.title}</AppText>
         <View className="flex-row items-center gap-2">
-          <Text
+          <AppText
             className={cn(
               "text-lg font-bold",
               getItemTextClass(reminder.colorIndex),
             )}
           >
             {pad(reminder.hour)}:{pad(reminder.minute)}
-          </Text>
-          <Text className="text-slate-400">Every day</Text>
+          </AppText>
+          <AppText muted>Every day</AppText>
         </View>
       </View>
       <AppPressable

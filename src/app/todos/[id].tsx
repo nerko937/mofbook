@@ -1,5 +1,4 @@
-import { ActivityIndicator, Keyboard, View, type FlatList } from "react-native";
-import colors from "tailwindcss/colors";
+import { Keyboard, View, type FlatList } from "react-native";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { ListPlusIcon, MinusIcon } from "lucide-nativewind";
@@ -18,6 +17,8 @@ import ReorderableList, {
   type ReorderableListReorderEvent,
 } from "react-native-reorderable-list";
 import EmptyRow from "@/components/ui/EmptyRow";
+import LoadingView from "@/components/ui/LoadingView";
+import BottomBar from "@/components/ui/BottomBar";
 
 export default function TodoDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -138,9 +139,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
   return (
     <View className="flex-1">
       {isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={colors.slate[600]} />
-        </View>
+        <LoadingView />
       ) : (
         <ReorderableList
           ref={listRef}
@@ -175,7 +174,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
         />
       )}
 
-      <View className="flex-row border-t border-slate-700 px-5 pt-2">
+      <BottomBar className="flex-row">
         <View className="flex-1">
           <TextSubmitter
             externalHandler={handleAddItem}
@@ -191,7 +190,7 @@ function TodoDetails({ todoId }: { todoId: number }) {
         >
           <MinusIcon className="text-amber-400" />
         </AppPressable>
-      </View>
+      </BottomBar>
 
       <DeleteConfirmationModal
         visible={deleteModalOpen}
