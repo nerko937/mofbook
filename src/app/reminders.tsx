@@ -40,8 +40,8 @@ export default function Reminders() {
   const { fetchedReminders, addReminder, deleteReminder, isLoading } =
     useReminders();
   const navigation = useNavigation();
-  const pillStyles =
-    PILL_STYLES[fetchedReminders.length > 0 ? "active" : "disabled"];
+  const reminderCount = fetchedReminders.length;
+  const pillStyles = PILL_STYLES[reminderCount > 0 ? "active" : "disabled"];
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [isTimeValid, setIsTimeValid] = useState(false);
@@ -61,12 +61,12 @@ export default function Reminders() {
             strokeWidth={2.5}
           />
           <Text className={cn("font-semibold", pillStyles.text)}>
-            {fetchedReminders.length} daily
+            {reminderCount} daily
           </Text>
         </View>
       ),
     });
-  }, [navigation, fetchedReminders, pillStyles]);
+  }, [navigation, reminderCount, pillStyles]);
 
   const handleChangeText = (input: string) => {
     let formatted = input;
