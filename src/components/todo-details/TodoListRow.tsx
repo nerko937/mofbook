@@ -1,9 +1,8 @@
-import { View } from "react-native";
+import { View, Text } from "react-native";
 import { CheckIcon, GripVerticalIcon } from "lucide-nativewind";
 import { useReorderableDrag } from "react-native-reorderable-list";
 import type { TodoItem } from "@/db/schema";
 import { getItemBgClass } from "@/item-colors";
-import AppText from "@/components/ui/AppText";
 import AppPressable from "@/components/ui/AppPressable";
 import Card from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
@@ -16,6 +15,11 @@ const CHECKBOX_STYLES = {
   checked: "bg-sky-500",
   unchecked: "border border-slate-600",
 } as const;
+
+const TEXT_STYLES = {
+  checked: "text-slate-400 line-through",
+  unchecked: "text-slate-100 no-underline",
+};
 
 /** Purely visual: the whole row is the checkbox. */
 const CheckboxIndicator = ({ isChecked }: { isChecked: boolean }) => (
@@ -93,9 +97,16 @@ export default function TodoListRow({
           delayLongPress={DRAG_HOLD_MS}
           onLongPress={drag}
         >
-          <AppText testID="todo-item-content" className="mr-2 flex-1 text-lg">
+          <Text
+            testID="todo-item-content"
+            key={isChecked ? "strike" : "normal"}
+            className={cn(
+              "mr-2 flex-1 text-lg text-slate-300 line-through decoration-slate-100",
+              TEXT_STYLES[isChecked ? "checked" : "unchecked"],
+            )}
+          >
             {row.content}
-          </AppText>
+          </Text>
           <CheckboxIndicator isChecked={isChecked} />
         </AppPressable>
       </Card>
