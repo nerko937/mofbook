@@ -1,11 +1,11 @@
 import { Linking } from "react-native";
+import { userEvent } from "@testing-library/react-native";
 import {
   getPermissionsAsync,
-  requestPermissionsAsync,
   type NotificationPermissionsStatus,
 } from "expo-notifications";
-import { userEvent } from "@testing-library/react-native";
 import { screen } from "expo-router/testing-library";
+import { scheduleReminder } from "@/notifications/reminder-notifications";
 import { makeReminder } from "./helpers/fixtures";
 import { mockReminders } from "./helpers/mock-reminder-hooks";
 import { renderApp } from "./helpers/router";
@@ -14,12 +14,17 @@ jest.mock("@/hooks/reminders", () => ({
   useReminders: jest.fn(),
 }));
 
+jest.mock("@/notifications/reminder-notifications");
+
 const permissions = (status: Partial<NotificationPermissionsStatus>) =>
   status as NotificationPermissionsStatus;
 
 describe("<Reminders />", () => {
   beforeEach(() => {
     mockReminders();
+    jest
+      .mocked(getPermissionsAsync)
+      .mockResolvedValue(permissions({ granted: true, canAskAgain: true }));
   });
 
   test("adds a reminder", async () => {
@@ -77,7 +82,9 @@ describe("<Reminders />", () => {
   });
 
   test("shows ok notification statuses", async () => {
-    mockReminders({ fetchedReminders: [makeReminder()] });
+    const reminder = makeReminder();
+    await scheduleReminder(reminder);
+    mockReminders({ fetchedReminders: [reminder] });
 
     await renderApp("/reminders");
 
@@ -93,18 +100,15 @@ describe("<Reminders />", () => {
   });
 
   test("shows warning notification statuses and handles the action buttons", async () => {
-    mockReminders({ fetchedReminders: [makeReminder()] });
+    const reminder = makeReminder();
+    await scheduleReminder(reminder);
+    mockReminders({ fetchedReminders: [reminder] });
+    jest
+      .mocked(getPermissionsAsync)
+      .mockResolvedValue(permissions({ granted: false, canAskAgain: false }));
     const openSettings = jest
       .spyOn(Linking, "openSettings")
       .mockResolvedValue();
-    jest
-      .mocked(getPermissionsAsync)
-      .mockResolvedValueOnce(
-        permissions({ granted: false, canAskAgain: false }),
-      );
-    jest
-      .mocked(requestPermissionsAsync)
-      .mockResolvedValueOnce(permissions({ granted: false }));
 
     const user = userEvent.setup();
     await renderApp("/reminders");
@@ -119,9 +123,25 @@ describe("<Reminders />", () => {
       "Follow-up alertsActive",
     );
 
-    // Also add nags restore button later
     await user.press(screen.getByTestId("status-btn-notifications-enable"));
     expect(openSettings).toHaveBeenCalled();
+  });
+
+  test("restores missing follow-up alerts", async () => {
+    mockReminders({ fetchedReminders: [makeReminder({ id: 2 })] });
+
+    const user = userEvent.setup();
+    await renderApp("/reminders");
+
+    expect(screen.getByTestId("status-card-nags")).toHaveTextContent(
+      "Follow-up alertsNeeds restoreRestore",
+    );
+
+    await user.press(screen.getByTestId("status-btn-nags-restore"));
+
+    expect(screen.getByTestId("status-card-nags")).toHaveTextContent(
+      "Follow-up alertsActive",
+    );
   });
 
   test("shows standby notification statuses", async () => {

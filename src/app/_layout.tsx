@@ -7,12 +7,15 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "../db/drizzle/migrations";
 import { db } from "@/db/client";
+import { initReminderNotifications } from "@/notifications/reminder-notifications";
 import AppText from "@/components/ui/AppText";
 import AppStack from "@/components/layout/AppStack";
 import "@/global.css";
 
 // Prevent the splash screen from auto-hiding while we migrate the database
 SplashScreen.preventAutoHideAsync();
+
+initReminderNotifications();
 
 // Root native view sits behind the navigator; without this it's white and
 // flashes through during screen transitions.

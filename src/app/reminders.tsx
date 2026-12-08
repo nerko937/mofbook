@@ -43,9 +43,7 @@ export default function Reminders() {
           renderItem={({ item: reminder }) => (
             <ReminderRow reminder={reminder} onDelete={deleteReminder} />
           )}
-          ListHeaderComponent={
-            <StatusCard isStandBy={fetchedReminders.length === 0} />
-          }
+          ListHeaderComponent={<StatusCard reminders={fetchedReminders} />}
           ListEmptyComponent={
             <EmptyRow
               icon={CalendarClockIcon}

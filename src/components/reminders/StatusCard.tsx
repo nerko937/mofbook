@@ -10,13 +10,13 @@ import {
   BellOffIcon,
   CircleExclamationPointIcon,
 } from "lucide-nativewind";
-import { View, Linking, AppState } from "react-native";
+import { View } from "react-native";
 import AppPressable from "@/components/ui/AppPressable";
+import type { Reminder } from "@/db/schema";
 import {
-  getPermissionsAsync,
-  requestPermissionsAsync,
-} from "expo-notifications";
-import { useEffect, useState } from "react";
+  useNotificationStatus,
+  type NagsStatus,
+} from "@/hooks/notification-status";
 
 const CARD_STYLES = {
   ok: {
@@ -71,7 +71,12 @@ const OkNotifications = ({ testID }: StatusRowProps) => (
   </View>
 );
 
-const WarningNotifications = ({ testID }: StatusRowProps) => (
+type WarningNotificationsProps = StatusRowProps & { onEnable: () => void };
+
+const WarningNotifications = ({
+  testID,
+  onEnable,
+}: WarningNotificationsProps) => (
   <View testID={testID} className="mb-2 flex-row justify-between">
     <View>
       <AppText className="font-light">App notifications</AppText>
@@ -85,7 +90,7 @@ const WarningNotifications = ({ testID }: StatusRowProps) => (
       accessibilityRole="button"
       accessibilityLabel="Turn on notifications"
       className="my-1 flex-row items-center rounded-xl border border-sky-400 bg-sky-400/10 px-3"
-      onPress={() => Linking.openSettings()}
+      onPress={onEnable}
     >
       <AppText className="text-sky-400">Turn On</AppText>
     </AppPressable>
@@ -102,8 +107,9 @@ const OkNagAlerts = ({ testID }: StatusRowProps) => (
   </View>
 );
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const WarningNagAlerts = ({ testID }: StatusRowProps) => (
+type WarningNagAlertsProps = StatusRowProps & { onRestore: () => void };
+
+const WarningNagAlerts = ({ testID, onRestore }: WarningNagAlertsProps) => (
   <View testID={testID} className="mb-2 flex-row justify-between">
     <View>
       <AppText className="font-light">Follow-up alerts</AppText>
@@ -113,10 +119,11 @@ const WarningNagAlerts = ({ testID }: StatusRowProps) => (
       </View>
     </View>
     <AppPressable
+      testID="status-btn-nags-restore"
       accessibilityRole="button"
       accessibilityLabel="Restore follow-up alerts"
       className="my-1 flex-row items-center rounded-xl border border-amber-500 bg-amber-500/10 px-3"
-      onPress={() => {}}
+      onPress={onRestore}
     >
       <AppText className="text-amber-500">Restore</AppText>
     </AppPressable>
@@ -135,45 +142,45 @@ const StandByNagAlerts = ({ testID }: StatusRowProps) => (
   </View>
 );
 
+type NagAlertsProps = { status: NagsStatus; onRestore: () => void };
+
+function NagAlerts({ status, onRestore }: NagAlertsProps) {
+  if (status === "standBy") {
+    return <StandByNagAlerts testID="status-card-nags" />;
+  }
+  if (status === "needsRestore") {
+    return <WarningNagAlerts testID="status-card-nags" onRestore={onRestore} />;
+  }
+  return <OkNagAlerts testID="status-card-nags" />;
+}
+
 type StatusCardProps = {
-  isStandBy: boolean;
+  reminders: Reminder[];
 };
 
 type Status = "ok" | "warning" | "standBy";
 
-function getStatus(isStandBy: boolean, granted: boolean): Status {
+function getStatus(
+  isStandBy: boolean,
+  notificationsGranted: boolean,
+  nagsNeedRestore: boolean,
+): Status {
   if (isStandBy) return "standBy";
-  if (!granted) return "warning";
+  if (!notificationsGranted || nagsNeedRestore) return "warning";
   return "ok";
 }
 
-export default function StatusCard({ isStandBy }: StatusCardProps) {
-  const [notificationsGranted, setNotificationsGranted] = useState(true);
-  useEffect(() => {
-    const refresh = async () => {
-      const perm = await getPermissionsAsync();
-      setNotificationsGranted(perm.granted);
-      return perm;
-    };
-    (async () => {
-      const perm = await refresh();
-      if (!perm.granted && perm.canAskAgain) {
-        setNotificationsGranted((await requestPermissionsAsync()).granted);
-      }
-    })();
-    const sub = AppState.addEventListener("change", (s) => {
-      if (s === "active") refresh();
-    });
-    return () => sub.remove();
-  }, []);
-  const status = getStatus(isStandBy, notificationsGranted);
+export default function StatusCard({ reminders }: StatusCardProps) {
+  const { notificationsGranted, nagsStatus, enableNotifications, restoreNags } =
+    useNotificationStatus(reminders);
+  const status = getStatus(
+    nagsStatus === "standBy",
+    notificationsGranted,
+    nagsStatus === "needsRestore",
+  );
   const cardStyles = CARD_STYLES[status];
   const mainText = MAIN_TEXT[status];
   const MainIcon = MAIN_ICON[status];
-  const NotificationsStatus = notificationsGranted
-    ? OkNotifications
-    : WarningNotifications;
-  const NagAlertsStatus = isStandBy ? StandByNagAlerts : OkNagAlerts; // Warrning nags status gonna be handled later
 
   return (
     <Card className={cn("my-1.5 p-3", cardStyles.border)}>
@@ -187,8 +194,15 @@ export default function StatusCard({ isStandBy }: StatusCardProps) {
         </View>
       </View>
       <View className="my-2 border-b border-slate-700" />
-      <NotificationsStatus testID="status-card-notifications" />
-      <NagAlertsStatus testID="status-card-nags" />
+      {notificationsGranted ? (
+        <OkNotifications testID="status-card-notifications" />
+      ) : (
+        <WarningNotifications
+          testID="status-card-notifications"
+          onEnable={enableNotifications}
+        />
+      )}
+      <NagAlerts status={nagsStatus} onRestore={restoreNags} />
     </Card>
   );
 }
