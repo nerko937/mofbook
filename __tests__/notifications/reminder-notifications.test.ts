@@ -109,8 +109,8 @@ describe("reminder notifications", () => {
     // 08:30 already passed today, so it starts tomorrow
     const times = nagTimes();
     expect(times).toHaveLength(12);
-    expect(times[0]).toEqual(new Date("2026-01-11T08:35"));
-    expect(times[11]).toEqual(new Date("2026-01-11T09:30"));
+    expect(times[0]).toEqual(new Date("2026-01-11T08:40"));
+    expect(times[11]).toEqual(new Date("2026-01-11T10:30"));
   });
 
   test("does not schedule without notification permission", async () => {
@@ -149,12 +149,12 @@ describe("reminder notifications", () => {
 
     const times = nagTimes();
     expect(times).toHaveLength(12);
-    expect(times[0]).toEqual(new Date("2026-01-11T08:35"));
+    expect(times[0]).toEqual(new Date("2026-01-11T08:40"));
   });
 
   test.each([
-    ["SNOOZE_15", 15],
     ["SNOOZE_30", 30],
+    ["SNOOZE_60", 60],
   ])("%s shifts the follow-ups", async (actionIdentifier, minutes) => {
     tap(actionIdentifier);
 
@@ -164,7 +164,7 @@ describe("reminder notifications", () => {
       new Date(local("09:00").getTime() + minutes * MINUTE),
     );
     expect(times[1]).toEqual(
-      new Date(local("09:00").getTime() + (minutes + 5) * MINUTE),
+      new Date(local("09:00").getTime() + (minutes + 10) * MINUTE),
     );
   });
 
