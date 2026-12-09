@@ -53,7 +53,8 @@
         {
           "icon": "./assets/images/notification-icon.png"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
