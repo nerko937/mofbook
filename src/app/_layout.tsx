@@ -2,15 +2,13 @@ import { useEffect } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import colors from "tailwindcss/colors";
-import { View } from "react-native";
+import { View, Button } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
-import migrations from "../db/drizzle/migrations";
-import { db } from "@/db/client";
 import { initReminderNotifications } from "@/notifications/reminder-notifications";
 import AppText from "@/components/ui/AppText";
 import AppStack from "@/components/layout/AppStack";
 import "@/global.css";
+import { useAppBoot } from "@/hooks/app-boot";
 
 // Prevent the splash screen from auto-hiding while we migrate the database
 SplashScreen.preventAutoHideAsync();
@@ -22,14 +20,13 @@ initReminderNotifications();
 SystemUI.setBackgroundColorAsync(colors.slate[900]);
 
 export default function RootLayout() {
-  const { success, error } = useMigrations(db, migrations);
+  const { bootState, error, startFresh, importData } = useAppBoot();
 
   useEffect(() => {
-    if (success || error) {
-      // Hide the splash screen once migrations are complete
+    if (bootState !== "migrating" || error) {
       SplashScreen.hideAsync();
     }
-  }, [success, error]);
+  }, [bootState, error]);
 
   if (error) {
     return (
@@ -39,9 +36,17 @@ export default function RootLayout() {
     );
   }
 
-  // Render nothing while migrations are running; the Splash Screen covers this
-  if (!success) {
+  if (bootState === "migrating") {
     return null;
+  }
+
+  if (bootState === "welcome") {
+    return (
+      <View className="mt-20">
+        <Button title="fresh setup" onPress={startFresh} />
+        <Button title="import backup" onPress={importData} />
+      </View>
+    );
   }
 
   return (
@@ -50,6 +55,7 @@ export default function RootLayout() {
         <AppStack.Screen name="index" options={{ title: "Todos" }} />
         <AppStack.Screen name="todos/[id]" options={{ title: "" }} />
         <AppStack.Screen name="reminders" options={{ title: "Reminders" }} />
+        <AppStack.Screen name="export" options={{ title: "Data export" }} />
       </AppStack>
     </GestureHandlerRootView>
   );

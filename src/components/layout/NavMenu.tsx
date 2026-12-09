@@ -16,11 +16,12 @@ type RouteIcon = ElementType<{ className?: string; strokeWidth?: number }>;
 
 export const TODOS_ICON: RouteIcon = SquareCheckBigIcon;
 export const REMINDERS_ICON: RouteIcon = BellRingIcon;
+export const EXPORT_ICON: RouteIcon = BellRingIcon;
 
 export const NAV_ROUTES: readonly {
   testID: string;
   text: string;
-  pathname: "/" | "/reminders";
+  pathname: "/" | "/reminders" | "/export";
   icon: RouteIcon;
   iconClass: string;
 }[] = [
@@ -37,6 +38,13 @@ export const NAV_ROUTES: readonly {
     pathname: "/reminders",
     icon: REMINDERS_ICON,
     iconClass: "text-amber-500",
+  },
+  {
+    testID: "nav-card-data-export",
+    text: "Data export",
+    pathname: "/export",
+    icon: EXPORT_ICON,
+    iconClass: "text-red-500",
   },
 ];
 
