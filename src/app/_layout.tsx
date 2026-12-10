@@ -2,13 +2,14 @@ import { useEffect } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import colors from "tailwindcss/colors";
-import { View, Button } from "react-native";
+import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { initReminderNotifications } from "@/notifications/reminder-notifications";
 import AppText from "@/components/ui/AppText";
 import AppStack from "@/components/layout/AppStack";
 import "@/global.css";
 import { useAppBoot } from "@/hooks/app-boot";
+import WelcomeScreen from "@/components/layout/WelcomeScreen";
 
 // Prevent the splash screen from auto-hiding while we migrate the database
 SplashScreen.preventAutoHideAsync();
@@ -42,20 +43,29 @@ export default function RootLayout() {
 
   if (bootState === "welcome") {
     return (
-      <View className="mt-20">
-        <Button title="fresh setup" onPress={startFresh} />
-        <Button title="import backup" onPress={importData} />
-      </View>
+      <WelcomeScreen onStartFresh={startFresh} onImportData={importData} />
     );
   }
 
   return (
     <GestureHandlerRootView className="flex-1">
       <AppStack>
-        <AppStack.Screen name="index" options={{ title: "Todos" }} />
-        <AppStack.Screen name="todos/[id]" options={{ title: "" }} />
-        <AppStack.Screen name="reminders" options={{ title: "Reminders" }} />
-        <AppStack.Screen name="export" options={{ title: "Data export" }} />
+        <AppStack.Screen
+          name="index"
+          options={{ title: "Todos", animation: "fade_from_bottom" }}
+        />
+        <AppStack.Screen
+          name="todos/[id]"
+          options={{ title: "", animation: "simple_push" }}
+        />
+        <AppStack.Screen
+          name="reminders"
+          options={{ title: "Reminders", animation: "fade_from_bottom" }}
+        />
+        <AppStack.Screen
+          name="export"
+          options={{ title: "Export", animation: "fade_from_bottom" }}
+        />
       </AppStack>
     </GestureHandlerRootView>
   );

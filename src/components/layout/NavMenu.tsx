@@ -6,6 +6,7 @@ import {
   BellRingIcon,
   ChevronRightIcon,
   SquareCheckBigIcon,
+  UploadIcon,
   XIcon,
 } from "lucide-nativewind";
 import AppPressable from "@/components/ui/AppPressable";
@@ -16,7 +17,7 @@ type RouteIcon = ElementType<{ className?: string; strokeWidth?: number }>;
 
 export const TODOS_ICON: RouteIcon = SquareCheckBigIcon;
 export const REMINDERS_ICON: RouteIcon = BellRingIcon;
-export const EXPORT_ICON: RouteIcon = BellRingIcon;
+export const EXPORT_ICON: RouteIcon = UploadIcon;
 
 export const NAV_ROUTES: readonly {
   testID: string;
@@ -41,10 +42,10 @@ export const NAV_ROUTES: readonly {
   },
   {
     testID: "nav-card-data-export",
-    text: "Data export",
+    text: "Export",
     pathname: "/export",
     icon: EXPORT_ICON,
-    iconClass: "text-red-500",
+    iconClass: "text-emerald-300",
   },
 ];
 
