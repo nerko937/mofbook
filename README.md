@@ -1,12 +1,60 @@
-# mofbook
+# Mofbook
 
-An [Expo](https://expo.dev) / React Native app using Expo Router, NativeWind, and Drizzle with SQLite.
+Mofbook is a todo and reminders app that works fully offline. It needs no account, no server, and no internet connection. All your data is stored on the device.
 
-## Development
+Keep your lists organized, group tasks with colored sections, and stay on track with daily reminders. You can back up your data through export and import.
 
-```bash
-pnpm install
-pnpm start
-```
+## Reminders
 
-Other scripts: `pnpm android`, `pnpm ios`, `pnpm web`, `pnpm lint`, `pnpm test`.
+Reminders repeat daily and send follow-up notifications until you act on them. You can accept a reminder or snooze it from the notification.
+
+## Known limitations
+
+- Tested only on Android.
+- Todo items can't be copied or edited.
+- A reminder can't be accepted before it triggers.
+- Follow-up notifications stack up in the notification shade instead of replacing each other.
+
+## Tech stack
+
+Expo and Expo Router, NativeWind, Drizzle ORM with expo-sqlite, and expo-notifications.
+
+## Getting started
+
+1. Install dependencies:
+
+   ```bash
+   pnpm install
+   ```
+
+2. Get a development build of the app on your device. Either install one you already have, or create a new one with EAS:
+
+   ```bash
+   pnpm dlx eas-cli@latest build --profile development --platform android
+   ```
+
+   You only need a new build when native dependencies change. Local builds with `pnpm android` or `pnpm ios` also work.
+
+3. Start the dev server, then open the app from the development build:
+
+   ```bash
+   pnpm start
+   ```
+
+Expo Go is not supported because the app uses native modules.
+
+## Commands
+
+| Command              | Description                                          |
+| -------------------- | ---------------------------------------------------- |
+| `pnpm start`         | Start the Expo dev server                            |
+| `pnpm android`       | Build and run a local Android development build      |
+| `pnpm ios`           | Build and run a local iOS development build          |
+| `pnpm lint`          | Lint `src` and `__tests__`                           |
+| `pnpm lint:fix`      | Lint `src` and `__tests__` and fix what can be fixed |
+| `pnpm typecheck`     | Type check with TypeScript                           |
+| `pnpm test`          | Run the test suite once                              |
+| `pnpm test:watch`    | Run the test suite in watch mode                     |
+| `pnpm test:ci`       | Run the test suite once, as CI does                  |
+| `pnpm check-and-fix` | Run `lint:fix`, `typecheck`, and `test:ci` in order  |
+
