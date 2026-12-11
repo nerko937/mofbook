@@ -1,5 +1,11 @@
 # Mofbook
 
+## App demo
+
+https://github.com/user-attachments/assets/38e7968f-641b-403b-ae7a-64a018a85761
+
+## App description
+
 Mofbook is a todo and reminders app that works fully offline. It needs no account, no server, and no internet connection. All your data is stored on the device.
 
 Keep your lists organized, group tasks with colored sections, and stay on track with daily reminders. You can back up your data through export and import.
