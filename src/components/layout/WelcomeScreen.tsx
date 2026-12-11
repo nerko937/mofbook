@@ -31,13 +31,18 @@ export default function WelcomeScreen({
         </AppText>
       </View>
       <View className="mb-5 gap-2">
-        <WideButton className="mx-5 bg-slate-400" onPress={onStartFresh}>
+        <WideButton
+          testID="welcome-btn-start"
+          className="mx-5 bg-slate-400"
+          onPress={onStartFresh}
+        >
           <Text className="mr-1 text-lg font-semibold text-slate-900">
             Start Using App
           </Text>
           <ArrowRightIcon className="size-5 text-slate-900" />
         </WideButton>
         <WideButton
+          testID="welcome-btn-import"
           className="mx-5 border border-slate-700 bg-slate-800"
           onPress={onImportData}
         >

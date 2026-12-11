@@ -22,7 +22,11 @@ export default function Export() {
           </AppText>
         </View>
       </View>
-      <WideButton className="mt-4 bg-blue-200" onPress={exportBackup}>
+      <WideButton
+        testID="export-btn-export"
+        className="mt-4 bg-blue-200"
+        onPress={exportBackup}
+      >
         <FileUpIcon className="mr-1 size-5 text-slate-900" />
         <Text className="text-lg font-semibold text-slate-900">
           Export Data
