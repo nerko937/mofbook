@@ -10,9 +10,10 @@ Reminders repeat daily and send follow-up notifications until you act on them. Y
 
 ## Known limitations
 
-- Tested only on Android.
+- Tested only on Android. Since iOS hasn't been tested, some features might not work there.
 - Todo items can't be copied or edited.
 - A reminder can't be accepted before it triggers.
+- If you accidentally dismiss a reminder notification, you have to wait for the next follow-up to accept it.
 - Follow-up notifications stack up in the notification shade instead of replacing each other.
 
 ## Tech stack
