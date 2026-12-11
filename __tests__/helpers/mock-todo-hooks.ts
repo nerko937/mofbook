@@ -13,7 +13,7 @@ export function mockTodos(overrides: Overrides<typeof useTodos> = {}) {
   jest.mocked(useTodos).mockReturnValue({
     fetchedTodos: [],
     headersByTodoId: new Map(),
-    addTodo: jest.fn(),
+    addTodo: jest.fn().mockResolvedValue(true),
     isLoading: false,
     ...overrides,
   });
@@ -22,7 +22,7 @@ export function mockTodos(overrides: Overrides<typeof useTodos> = {}) {
 export function mockTodo(overrides: Overrides<typeof useTodo> = {}) {
   jest.mocked(useTodo).mockReturnValue({
     todo: makeTodo(),
-    deleteTodo: jest.fn(),
+    deleteTodo: jest.fn().mockResolvedValue(true),
     ...overrides,
   });
 }
@@ -31,10 +31,10 @@ export function mockTodoItems(overrides: Overrides<typeof useTodoItems> = {}) {
   jest.mocked(useTodoItems).mockReturnValue({
     fetchedItems: [],
     isLoading: false,
-    addTodoItem: jest.fn(),
-    addTodoHeader: jest.fn(),
-    moveTodoItem: jest.fn(),
-    deleteTodoItems: jest.fn(),
+    addTodoItem: jest.fn().mockResolvedValue(true),
+    addTodoHeader: jest.fn().mockResolvedValue(true),
+    moveTodoItem: jest.fn().mockResolvedValue(true),
+    deleteTodoItems: jest.fn().mockResolvedValue(true),
     ...overrides,
   });
 }

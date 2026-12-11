@@ -12,6 +12,7 @@ import {
   deleteTodoItems,
   deleteTodo,
 } from "@/db/todos.repository";
+import { alertOnError } from "@/utils/alert-on-error";
 
 const NO_TODOS: never[] = [];
 const NO_HEADERS: never[] = [];
@@ -22,7 +23,7 @@ export function useTodo(todoId: number) {
 
   return {
     todo: data?.[0],
-    deleteTodo,
+    deleteTodo: alertOnError("Couldn't delete the list", deleteTodo),
   };
 }
 
@@ -43,7 +44,7 @@ export function useTodos() {
   return {
     fetchedTodos: data ?? NO_TODOS,
     headersByTodoId,
-    addTodo,
+    addTodo: alertOnError("Couldn't add the list", addTodo),
     isLoading: todosUpdatedAt === undefined || headersUpdatedAt === undefined,
   };
 }
@@ -54,9 +55,9 @@ export function useTodoItems(todoId: number) {
   return {
     fetchedItems: data ?? NO_ITEMS,
     isLoading: updatedAt === undefined,
-    addTodoItem,
-    addTodoHeader,
-    moveTodoItem,
-    deleteTodoItems,
+    addTodoItem: alertOnError("Couldn't add the item", addTodoItem),
+    addTodoHeader: alertOnError("Couldn't add the header", addTodoHeader),
+    moveTodoItem: alertOnError("Couldn't move the item", moveTodoItem),
+    deleteTodoItems: alertOnError("Couldn't delete the items", deleteTodoItems),
   };
 }

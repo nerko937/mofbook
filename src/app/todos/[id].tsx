@@ -60,8 +60,8 @@ function TodoDetails({ todoId }: { todoId: number }) {
         <HeaderRight
           selectedCount={checkedIds.size}
           onDeleteSelected={async () => {
-            await deleteTodoItems([...checkedIds]);
-            clear();
+            const deleted = await deleteTodoItems([...checkedIds]);
+            if (deleted) clear();
           }}
           onDeleteTodo={() => setDeleteModalOpen(true)}
         />
@@ -79,8 +79,11 @@ function TodoDetails({ todoId }: { todoId: number }) {
 
   const handleAddItem = async (text: string) => {
     // An empty list starts with a header; later adds are plain items.
-    if (!isLoading && fetchedItems.length === 0) await addTodoHeader(todoId);
-    await addTodoItem({ todoId, content: text });
+    if (!isLoading && fetchedItems.length === 0) {
+      const headerAdded = await addTodoHeader(todoId);
+      if (!headerAdded) return false;
+    }
+    return addTodoItem({ todoId, content: text });
   };
 
   return (
@@ -139,9 +142,9 @@ function TodoDetails({ todoId }: { todoId: number }) {
         visible={deleteModalOpen}
         name={todo?.name ?? ""}
         onConfirmation={async () => {
-          await deleteTodo(todoId);
+          const deleted = await deleteTodo(todoId);
           setDeleteModalOpen(false);
-          router.back();
+          if (deleted) router.back();
         }}
         onDismiss={() => setDeleteModalOpen(false)}
       />

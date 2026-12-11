@@ -43,10 +43,10 @@ export function useAppBoot() {
   };
 
   const importData = async () => {
-    const bytes = await pickBackupBytes();
-    if (!bytes) return;
-
     try {
+      const bytes = await pickBackupBytes();
+      if (!bytes) return;
+
       await restoreDbFromBytes(bytes);
       await runMigrations();
     } catch {

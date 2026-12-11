@@ -42,8 +42,8 @@ describe("<TodoDetails />", () => {
   });
 
   test("adds a header before the first item", async () => {
-    const addTodoItem = jest.fn();
-    const addTodoHeader = jest.fn();
+    const addTodoItem = jest.fn().mockResolvedValue(true);
+    const addTodoHeader = jest.fn().mockResolvedValue(true);
     mockTodoItems({ addTodoItem, addTodoHeader });
 
     const user = userEvent.setup();
@@ -158,7 +158,7 @@ describe("<TodoDetails />", () => {
   });
 
   test("deletes checked items and headers", async () => {
-    const deleteTodoItems = jest.fn();
+    const deleteTodoItems = jest.fn().mockResolvedValue(true);
     mockTodoItems({
       fetchedItems: [
         header(1, 0),
@@ -197,7 +197,7 @@ describe("<TodoDetails />", () => {
   });
 
   test("deletes the todo only after confirmation", async () => {
-    const deleteTodo = jest.fn();
+    const deleteTodo = jest.fn().mockResolvedValue(true);
     mockTodo({ deleteTodo });
 
     const user = userEvent.setup();
@@ -219,5 +219,22 @@ describe("<TodoDetails />", () => {
     await user.press(screen.getByTestId("delconf-btn-confirm"));
     expect(deleteTodo).toHaveBeenCalledWith(1);
     expect(screen).toHavePathname("/");
+  });
+
+  test("stays on the todo when deleting fails", async () => {
+    const deleteTodo = jest.fn().mockResolvedValue(false);
+    mockTodo({ deleteTodo });
+
+    const user = userEvent.setup();
+    await renderApp("/");
+    await act(async () => {
+      router.push("/todos/1");
+    });
+
+    await user.press(await screen.findByTestId("delete-todo-btn-open-modal"));
+    await user.press(screen.getByTestId("delconf-btn-confirm"));
+
+    expect(deleteTodo).toHaveBeenCalledWith(1);
+    expect(screen).toHavePathname("/todos/1");
   });
 });

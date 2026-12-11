@@ -9,6 +9,7 @@ import {
   cancelReminder,
   scheduleReminder,
 } from "@/notifications/reminder-notifications";
+import { alertOnError } from "@/utils/alert-on-error";
 
 const NO_REMINDERS: never[] = [];
 
@@ -17,7 +18,13 @@ async function addReminder(input: {
   hour: number;
   minute: number;
 }) {
-  const reminder = await insertReminder(input);
+  let reminder;
+  try {
+    reminder = await insertReminder(input);
+  } catch {
+    Alert.alert("Couldn't save the reminder", "Please try again.");
+    return;
+  }
   if (!reminder) return;
 
   try {
@@ -29,7 +36,7 @@ async function addReminder(input: {
   }
 }
 
-async function deleteReminder(reminderId: number) {
+async function removeReminderAndSchedules(reminderId: number) {
   await cancelReminder(reminderId);
   await removeReminder(reminderId);
 }
@@ -41,6 +48,9 @@ export function useReminders() {
     fetchedReminders: data ?? NO_REMINDERS,
     isLoading: updatedAt === undefined,
     addReminder,
-    deleteReminder,
+    deleteReminder: alertOnError(
+      "Couldn't delete the reminder",
+      removeReminderAndSchedules,
+    ),
   };
 }

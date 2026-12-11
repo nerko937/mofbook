@@ -9,6 +9,7 @@ import {
   findRemindersMissingSchedules,
   restoreReminders,
 } from "@/notifications/reminder-notifications";
+import { alertOnError } from "@/utils/alert-on-error";
 
 export type NagsStatus = "active" | "needsRestore" | "standBy";
 
@@ -70,10 +71,13 @@ export function useNotificationStatus(reminders: Reminder[]) {
     refresh();
   };
 
-  const restoreNags = async () => {
-    await restoreReminders(reminders);
-    refresh();
-  };
+  const restoreNags = alertOnError(
+    "Couldn't restore follow-up alerts",
+    async () => {
+      await restoreReminders(reminders);
+      refresh();
+    },
+  );
 
   return {
     notificationsGranted,

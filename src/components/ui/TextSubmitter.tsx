@@ -7,7 +7,7 @@ import { cn } from "@/utils/cn";
 import colors from "tailwindcss/colors";
 
 type CommonSubmitterProps = {
-  externalHandler: (text: string) => Promise<void>;
+  externalHandler: (text: string) => Promise<boolean>;
   placeholder: string;
 };
 
@@ -21,7 +21,8 @@ export default function TextSubmitter({
   const internalHandler = async () => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    await externalHandler(trimmed);
+    const saved = await externalHandler(trimmed);
+    if (!saved) return;
     setText("");
   };
 
